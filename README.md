@@ -6,7 +6,8 @@ Instagram'ın resmi API'siyle çalışır; şifre kullanmaz.
 ## Ne yapar
 
 - Her akşam **20:00**'de (İstanbul) kuyruktaki sıradaki videoyu kapağı ve açıklamasıyla paylaşır.
-- Paylaşımın ardından kendi yorumlarımızı yazar: "numaranı yaz" yorumu, YouTube daveti, Roblox daveti.
+- Paylaşımın ardından klasik "numaranı yaz" yorumunu atar. YouTube ve Roblox davetleri de hazır; `config.json` → `own_comments` listesine
+  `ytinv` ve `roblox` eklenirse onları da yazar.
 - **48 saat sonra** cevap yorumunu atar.
 - Yarım saatte bir yeni yorumlara bakar ve her seferinde farklı bir cümleyle yanıt verir.
   Cevap açıklanmadan önce doğru ve yanlış tahminlere aynı türden yanıt verir, yani cevabı sızdırmaz.

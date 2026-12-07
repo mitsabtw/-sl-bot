@@ -39,6 +39,7 @@ class Env:
         self.posts = {p: dict(real_posts[p]) for p in PIDS}
         config = json.load(open(os.path.join(REPO, 'config.json')))
         config['paused'] = False
+        config['own_comments'] = [{'key': 'pinned', 'delay_s': 8}, {'key': 'ytinv', 'delay_s': 50}, {'key': 'roblox', 'delay_s': 50}]
         config.update(cfg or {})
         os.makedirs(os.path.join(self.dir, 'docs/media'))
         for i, p in enumerate(PIDS):
@@ -134,6 +135,26 @@ def posts_at_eight_with_three_comments_and_only_once():
     assert e.tick('2026-12-11 19:48') == 0
     assert e.state()['posts']['p38']['media_id'] == e.fake.media[0]['id'] and e.posts['p38']['caption'] == e.fake.media[0]['caption']
     e.close()
+
+
+@test
+def only_the_configured_comments_are_written():
+    e = Env(cfg={'own_comments': [{'key': 'pinned', 'delay_s': 8}]})
+    e.tick('2026-12-10 19:50'), e.tick('2026-12-10 20:18')
+    assert [c['text'] for c in e.fake.media[0]['comments']] == [e.posts['p37']['pinned']]
+    e.close()
+
+
+@test
+def the_shipped_settings_are_sane():
+    live = json.load(open(os.path.join(REPO, 'config.json')))
+    posts = json.load(open(os.path.join(REPO, 'posts.json'), encoding='utf-8'))
+    queue = json.load(open(os.path.join(REPO, 'queue.json')))
+    assert all(c['key'] in ('pinned', 'ytinv', 'roblox') for c in live['own_comments']) and live['replies']['per_run'] <= 5
+    for q in queue:
+        p = posts[q['id']]
+        assert os.path.exists(os.path.join(REPO, p['video'])) and os.path.exists(os.path.join(REPO, p['cover'])), q['id']
+        assert p['match'].lower() in p['caption'].lower() and len(p['caption']) <= 2200 and p.get('pinned')
 
 
 @test

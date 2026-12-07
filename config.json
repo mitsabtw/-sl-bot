@@ -10,9 +10,7 @@
  "container_timeout_s": 420,
  "media_hosts": ["pages", "raw", "jsdelivr"],
  "own_comments": [
-  {"key": "pinned", "delay_s": 8},
-  {"key": "ytinv", "delay_s": 50},
-  {"key": "roblox", "delay_s": 50}
+  {"key": "pinned", "delay_s": 8}
  ],
  "reveal_after_hours": 48,
  "reveal_max_age_days": 10,
@@ -29,5 +27,5 @@
  },
  "queue_low_alert": 3,
  "token_refresh_days": 7,
- "paused": true
+ "paused": false
 }
