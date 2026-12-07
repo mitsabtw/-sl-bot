@@ -1,0 +1,52 @@
+name: bot
+
+on:
+  schedule:
+    - cron: "18,48 * * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "dry: sadece göster | tick: normal çalış | status: kuyruğu göster"
+        type: choice
+        default: dry
+        options: [dry, tick, status]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: bot
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Depoyu al
+        uses: actions/checkout@v4
+
+      - name: Kayıt dalını al
+        uses: actions/checkout@v4
+        with:
+          ref: state
+          path: .state
+
+      - name: Botu çalıştır
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          BOT_KEY: ${{ secrets.BOT_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+          MODE: ${{ github.event.inputs.mode || 'tick' }}
+        run: python3 -m bot.main "$MODE"
+
+      - name: Kayıtları sakla
+        if: always()
+        working-directory: .state
+        run: |
+          git add -A
+          if ! git diff --cached --quiet; then
+            git -c user.name="shufflebot" -c user.email="shufflebot@users.noreply.github.com" commit -q -m "kayıt $(date -u +%Y-%m-%dT%H:%MZ)"
+            git push -q origin HEAD:state
+          fi

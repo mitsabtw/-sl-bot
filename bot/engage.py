@@ -1,0 +1,175 @@
+"""Everything that happens under a post: our own first comments, the answer after 48 hours, replies to viewers."""
+from . import alerts, textgen, util
+from .api import ApiError
+
+
+def own_comments(ctx, pid):
+    """The comments we add under a fresh post (the first is meant to be pinned by hand: the API cannot pin)."""
+    cfg, state, client = ctx.cfg, ctx.state, ctx.client
+    rec, post = state['posts'][pid], ctx.posts.get(pid) or {}
+    if rec.get('adopted'):
+        return
+    done = rec.setdefault('comments', {})
+    todo = [c for c in cfg['own_comments'] if c['key'] not in done and post.get(c['key'])]
+    age = util.now() - rec['posted_at']
+    if not todo or age > 6 * 3600:
+        return
+    if ctx.dry:
+        util.log('(deneme) %s altına %d yorum yazılacaktı' % (pid, len(todo)))
+        return
+    if age > 120:                # an earlier run stopped half way: see what is already there
+        try:
+            for c in client.comments(rec['media_id'], max_pages=2):
+                if client.mine(c):
+                    for t in todo:
+                        if (c.get('text') or '').strip() == post[t['key']].strip():
+                            done[t['key']] = str(c.get('id'))
+        except ApiError as e:
+            if e.auth:
+                raise
+            util.log('yorumlar okunamadı:', e)
+            return
+        todo = [c for c in todo if c['key'] not in done]
+    for c in todo:
+        util.sleep(c.get('delay_s', 30))
+        try:
+            done[c['key']] = client.comment(rec['media_id'], post[c['key']])
+        except ApiError as e:
+            if e.auth:
+                raise
+            util.log('yorum yazılamadı (%s):' % c['key'], e)
+            break
+        ctx.save()
+        util.log('yorum yazıldı: %s' % c['key'])
+
+
+def finish_own_comments(ctx):
+    for pid, rec in ctx.state['posts'].items():
+        if rec.get('media_id') and not rec.get('adopted') and util.now() - rec['posted_at'] <= 6 * 3600:
+            own_comments(ctx, pid)
+
+
+def _is_reveal(text):
+    t = (text or '').strip()
+    return t.startswith('✅') or 'ANSWER:' in t.upper()
+
+
+def reveals(ctx):
+    """48 hours after a post, the answer goes into the comments (unless it is already there)."""
+    cfg, state, client = ctx.cfg, ctx.state, ctx.client
+    now = util.now()
+    due = sorted(((rec['posted_at'], pid) for pid, rec in state['posts'].items()
+                  if rec.get('media_id') and not rec.get('reveal')
+                  and cfg['reveal_after_hours'] * 3600 <= now - rec['posted_at'] <= cfg['reveal_max_age_days'] * 86400))
+    if not due:
+        return
+    answers = ctx.answers()
+    if answers is None:
+        return
+    for _, pid in due:
+        rec = state['posts'][pid]
+        ans = answers.get(pid)
+        if not ans or not ans.get('reveal'):
+            alerts.raise_alert(ctx, 'answer:' + pid, 'Cevabı bilinmeyen video: ' + pid,
+                               '`%s` paylaşılalı 48 saat oldu ama `secrets.enc` içinde cevabı yok. Cevap yorumunu elle atman gerekiyor.' % pid)
+            continue
+        try:
+            found = next((c for c in client.comments(rec['media_id'], max_pages=cfg['reveal_scan_pages'])
+                          if client.mine(c) and _is_reveal(c.get('text'))), None)
+            if found:
+                rec['reveal'] = {'id': str(found.get('id')), 'at': util.now(), 'by': 'el'}
+                util.log('%s: cevap yorumu zaten atılmış' % pid)
+            elif ctx.dry:
+                util.log('(deneme) %s için cevap yorumu yazılacaktı' % pid)
+                continue
+            else:
+                rec['reveal'] = {'id': client.comment(rec['media_id'], ans['reveal']), 'at': util.now()}
+                util.log('%s: cevap yorumu yazıldı' % pid)
+            ctx.save()
+        except ApiError as e:
+            if e.auth:
+                raise
+            util.log('%s: cevap yorumu yazılamadı:' % pid, e)
+
+
+def replies(ctx):
+    """Answer a few new comments per run, never the same sentence twice in a row."""
+    cfg, state, client = ctx.cfg['replies'], ctx.state, ctx.client
+    if not cfg.get('enabled'):
+        return
+    now = util.now()
+    budget = min(cfg['per_run'], cfg['daily_cap'] - len([t for t in state['reply_times'] if now - t < 86400]))
+    if budget <= 0:
+        return
+    recent = sorted(((rec['posted_at'], pid) for pid, rec in state['posts'].items()
+                     if rec.get('media_id') and now - rec['posted_at'] <= cfg['media_lookback_days'] * 86400), reverse=True)[:cfg['max_media']]
+    found = []
+    for _, pid in recent:
+        rec = state['posts'][pid]
+        try:
+            for c in client.comments(rec['media_id'], max_pages=2):
+                cid = str(c.get('id') or '')
+                if not cid or cid in state['replied'] or c.get('parent_id') or c.get('hidden') or client.mine(c):
+                    continue
+                ts = util.parse_ts(c.get('timestamp'))
+                if ts and now - ts > cfg['comment_max_age_hours'] * 3600:
+                    continue
+                if any(client.mine(r) for r in ((c.get('replies') or {}).get('data') or [])):
+                    state['replied'][cid] = now          # already answered, by hand or by an earlier run
+                    continue
+                kind = textgen.classify(c.get('text') or '')
+                if not kind:
+                    state['replied'][cid] = now          # spam, insults, things we do not understand: left alone
+                    continue
+                found.append((ts or now, cid, pid, kind))
+        except ApiError as e:
+            if e.auth:
+                raise
+            util.log('%s: yorumlar okunamadı:' % pid, e)
+            if e.rate:
+                break
+    found.sort(reverse=True)
+    answers = None
+    sent = 0
+    for _, cid, pid, kind in found:
+        if sent >= budget:
+            break
+        rec = state['posts'][pid]
+        revealed = bool(rec.get('reveal'))
+        number = None
+        if revealed and kind[0] in ('guess', 'ask'):      # the answer is only ever looked at once it is public
+            if answers is None:
+                answers = ctx.answers() or {}
+            number = (answers.get(pid) or {}).get('n')
+        hours_left = (rec['posted_at'] + ctx.cfg['reveal_after_hours'] * 3600 - util.now()) / 3600
+        text = textgen.reply(kind, revealed, number, hours_left, ctx.rng, state['recent_replies'], cfg['follow_cta_ratio'])
+        if not text:
+            state['replied'][cid] = util.now()
+            continue
+        if ctx.dry:
+            util.log('(deneme) yanıt [%s]: %s' % (kind[0], text))
+            state['recent_replies'].append(text)
+            sent += 1
+            continue
+        if sent:
+            util.sleep(ctx.rng.uniform(*cfg['gap_s']))
+        try:
+            client.reply(cid, text)
+        except ApiError as e:
+            if e.auth:
+                raise
+            util.log('yanıt yazılamadı:', e)
+            if e.rate or e.transient:
+                break
+            state['replied'][cid] = util.now()            # e.g. the comment was deleted meanwhile: do not try again
+            continue
+        t = util.now()
+        state['replied'][cid] = t
+        state['reply_times'].append(t)
+        state['recent_replies'].append(text)
+        sent += 1
+        ctx.save()
+    if sent and not ctx.dry:
+        util.log('%d yoruma yanıt verildi' % sent)
+    elif not found:
+        util.log('yanıt bekleyen yeni yorum yok')

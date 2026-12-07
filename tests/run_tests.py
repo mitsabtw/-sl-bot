@@ -1,0 +1,468 @@
+#!/usr/bin/env python3
+"""End-to-end tests against the fake Instagram server.  python3 tests/run_tests.py
+Nothing here talks to the real Instagram: every address points at 127.0.0.1."""
+import calendar
+import contextlib
+import io
+import json
+import os
+import shutil
+import sys
+import tempfile
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(HERE)
+sys.path.insert(0, REPO)
+sys.path.insert(0, HERE)
+
+from bot import crypto, main, store, textgen, tokens, util  # noqa: E402
+from fake_ig import Fake  # noqa: E402
+
+KEY = 'ab' * 32
+IG_TOKEN = 'IGAAtestTOKEN0000000000000000000001'
+FB_TOKEN = 'EAAtestTOKEN00000000000000000000002'
+PIDS = ['p37', 'p38', 'p39', 'p40', 'p41']
+ANSWERS = {'p37': 3, 'p38': 11, 'p39': 6, 'p40': 4, 'p41': 1}
+OFF = 3
+
+
+def ts(text):
+    """'2026-12-10 19:50' in Istanbul time -> unix seconds."""
+    return calendar.timegm(time.strptime(text, '%Y-%m-%d %H:%M')) - OFF * 3600
+
+
+class Env:
+    def __init__(self, token=IG_TOKEN, cfg=None, queue=None):
+        self.dir = tempfile.mkdtemp(prefix='slbot-test-')
+        real_posts = json.load(open(os.path.join(REPO, 'posts.json'), encoding='utf-8'))
+        self.posts = {p: dict(real_posts[p]) for p in PIDS}
+        config = json.load(open(os.path.join(REPO, 'config.json')))
+        config['paused'] = False
+        config.update(cfg or {})
+        os.makedirs(os.path.join(self.dir, 'docs/media'))
+        for i, p in enumerate(PIDS):
+            for k in ('video', 'cover'):
+                open(os.path.join(self.dir, self.posts[p][k]), 'wb').write(os.urandom(3000 + 100 * i))
+        json.dump(config, open(os.path.join(self.dir, 'config.json'), 'w'))
+        json.dump(queue if queue is not None else [{'id': p} for p in PIDS], open(os.path.join(self.dir, 'queue.json'), 'w'))
+        json.dump(self.posts, open(os.path.join(self.dir, 'posts.json'), 'w'))
+        self.reveal = {p: '✅ ANSWER: #%d test reveal for %s' % (n, p) for p, n in ANSWERS.items()}
+        open(os.path.join(self.dir, 'secrets.enc'), 'w').write(crypto.seal(KEY, json.dumps({p: {'n': n, 'reveal': self.reveal[p]} for p, n in ANSWERS.items()})))
+        self.fake = Fake(util.now, self.dir)
+        self.fake.tokens[token] = 'ig' if token.startswith('IG') else 'fb'
+        self.token, self.key = token, KEY
+        self.hosts = 'a=%s/files/a' % self.fake.url
+        self.out = ''
+
+    def tick(self, when, mode='tick'):
+        os.environ.update({'BOT_ROOT': self.dir, 'BOT_STATE': os.path.join(self.dir, '.state'), 'BOT_NOW': str(ts(when) if isinstance(when, str) else when),
+                           'BOT_API_BASE': self.fake.url, 'BOT_MEDIA_BASE': self.hosts, 'IG_TOKEN': self.token, 'BOT_KEY': self.key, 'BOT_SEED': '7',
+                           'GITHUB_API_URL': self.fake.url + '/gh', 'GITHUB_REPOSITORY': 'me/repo', 'GITHUB_TOKEN': 'ghs_test', 'NO_PROXY': '127.0.0.1,localhost',
+                           'no_proxy': '127.0.0.1,localhost'})
+        util.reset_clock()
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = main.run(mode)
+        self.out += buf.getvalue()
+        self.last = buf.getvalue()
+        self.elapsed = util.now() - float(os.environ['BOT_NOW'])
+        return rc
+
+    def state(self):
+        return json.load(open(os.path.join(self.dir, '.state', 'state.json')))
+
+    def close(self):
+        self.fake.close()
+        shutil.rmtree(self.dir, ignore_errors=True)
+
+
+def posts_of(fake, kind):
+    return [c for c in fake.calls if c[0] == 'POST' and c[1].endswith('/' + kind)]
+
+
+TESTS = []
+
+
+def test(fn):
+    TESTS.append(fn)
+    return fn
+
+
+@test
+def dry_run_changes_nothing():
+    e = Env()
+    m = e.fake.add_media('an older post', ts('2026-12-08 20:00'))
+    e.fake.add_comment(m, '7')
+    rc = e.tick('2026-12-10 12:00', 'dry')
+    assert rc == 0, e.last
+    assert not e.fake.writes() and not e.fake.issues, e.fake.writes()
+    assert not os.path.exists(os.path.join(e.dir, '.state', 'state.json'))
+    assert 'sıradaki video: Track the Sultan (p37)' in e.last and 'sorun yok' in e.last and 'cevaplar: 5/5' in e.last, e.last
+    e.close()
+
+
+@test
+def nothing_happens_before_the_window():
+    e = Env()
+    assert e.tick('2026-12-10 14:18') == 0
+    assert not e.fake.writes(), e.fake.writes()
+    e.close()
+
+
+@test
+def posts_at_eight_with_three_comments_and_only_once():
+    e = Env()
+    assert e.tick('2026-12-10 19:50') == 0, e.last
+    made = posts_of(e.fake, 'media')
+    assert len(made) == 1
+    p = made[0][2]
+    post = e.posts['p37']
+    assert p['media_type'] == 'REELS' and p['caption'] == post['caption'] and p['share_to_feed'] == 'true'
+    assert p['video_url'].endswith('/files/a/' + post['video']) and p['cover_url'].endswith('/files/a/' + post['cover'])
+    assert len(posts_of(e.fake, 'media_publish')) == 1
+    media = e.fake.media[0]
+    assert media['timestamp'] >= ts('2026-12-10 20:00') and media['timestamp'] < ts('2026-12-10 20:01'), 'published at the set time'
+    texts = [c['text'] for c in reversed(media['comments'])]
+    assert texts == [post['pinned'], post['ytinv'], post['roblox']], texts
+    s = e.state()
+    assert s['posts']['p37']['media_id'] == media['id'] and set(s['posts']['p37']['comments']) == {'pinned', 'ytinv', 'roblox'}
+    assert s['days']['2026-12-10']['posted'] == 'p37' and s['pending'] is None
+    before = len(e.fake.writes())
+    assert e.tick('2026-12-10 20:18') == 0 and e.tick('2026-12-10 21:48') == 0
+    assert len(e.fake.writes()) == before, 'no second post, no repeated comments'
+    assert e.tick('2026-12-11 19:48') == 0
+    assert e.state()['posts']['p38']['media_id'] == e.fake.media[0]['id'] and e.posts['p38']['caption'] == e.fake.media[0]['caption']
+    e.close()
+
+
+@test
+def late_run_still_posts_but_not_after_the_cutoff():
+    e = Env()
+    assert e.tick('2026-12-10 22:48') == 0
+    assert len(posts_of(e.fake, 'media_publish')) == 1
+    e2 = Env()
+    assert e2.tick('2026-12-10 23:48') == 0
+    assert not e2.fake.writes()
+    e.close(), e2.close()
+
+
+@test
+def skips_the_day_when_something_was_posted_by_hand():
+    e = Env()
+    e.fake.add_media('a totally different post', ts('2026-12-10 13:00'))
+    assert e.tick('2026-12-10 19:50') == 0
+    assert not e.fake.writes() and e.state()['days']['2026-12-10']['skipped']
+    assert e.tick('2026-12-11 19:50') == 0 and len(posts_of(e.fake, 'media_publish')) == 1
+    e.close()
+
+
+@test
+def a_video_shared_by_hand_is_taken_over_not_reposted():
+    e = Env()
+    m = e.fake.add_media(e.posts['p37']['caption'] + ' (edited)', ts('2026-12-09 20:05'))
+    assert e.tick('2026-12-10 19:50') == 0
+    s = e.state()
+    assert s['posts']['p37']['adopted'] and s['posts']['p37']['media_id'] == m['id']
+    assert len(posts_of(e.fake, 'media_publish')) == 1 and e.fake.media[0]['caption'] == e.posts['p38']['caption'], 'the bot moved on to the next video'
+    assert not m['comments'], 'no extra comments under a hand-made post'
+    assert e.tick('2026-12-11 20:18') == 0          # 48 h after the hand-made post: the bot still reveals the answer
+    assert [c['text'] for c in m['comments']] == [e.reveal['p37']]
+    e.close()
+
+
+@test
+def answer_after_48h_exactly_once():
+    e = Env()
+    e.tick('2026-12-10 19:50')
+    media = e.fake.media[0]
+    e.tick('2026-12-12 19:18')                       # 47 h 18 min: too early
+    assert e.reveal['p37'] not in [c['text'] for c in media['comments']]
+    assert e.reveal['p37'] not in e.out and '#3' not in e.out, 'the answer never shows up in the log before the reveal'
+    e.tick('2026-12-12 20:18')
+    assert [c['text'] for c in media['comments']].count(e.reveal['p37']) == 1
+    e.tick('2026-12-12 20:48'), e.tick('2026-12-13 09:18')
+    assert [c['text'] for c in media['comments']].count(e.reveal['p37']) == 1
+    e.close()
+
+
+@test
+def answer_is_not_repeated_when_the_owner_already_wrote_it():
+    e = Env()
+    e.tick('2026-12-10 19:50')
+    media = e.fake.media[0]
+    e.fake.add_comment(media, '✅ ANSWER: #3 my own words', username='shufflelab.games', ts=ts('2026-12-12 19:55'))
+    e.tick('2026-12-12 20:18')
+    assert e.reveal['p37'] not in [c['text'] for c in media['comments']] and e.state()['posts']['p37']['reveal']['by'] == 'el'
+    e.close()
+
+
+@test
+def replies_are_limited_varied_and_leak_nothing():
+    e = Env()
+    e.tick('2026-12-10 19:50')
+    media = e.fake.media[0]
+    t0 = ts('2026-12-10 20:30')
+    good = [e.fake.add_comment(media, text, 'user%d' % i, t0 + i) for i, text in enumerate(['3', '7', 'its 5', '#3!!', 'so cute 😍', '11', 'too easy', '2'])]
+    skip = [e.fake.add_comment(media, 'check my page www.spam.com', 'spammer', t0), e.fake.add_comment(media, 'this is ai slop', 'hater', t0),
+            e.fake.add_comment(media, '9', 'hidden_one', t0, hidden=True), e.fake.add_comment(media, '4', 'answered', t0, replies=[('shufflelab.games', 'hi')]),
+            e.fake.add_comment(media, 'asdf qwer', 'unclear', t0)]
+    e.tick('2026-12-10 20:48')
+    first = posts_of(e.fake, 'replies')
+    assert len(first) == 4, len(first)
+    assert e.elapsed >= 3 * 25, 'there is a pause between replies'
+    e.tick('2026-12-10 21:18')
+    all_replies = posts_of(e.fake, 'replies')
+    assert len(all_replies) == 8
+    targets = [c[1].split('/')[1] for c in all_replies]
+    assert sorted(targets) == sorted(c['id'] for c in good), 'only real viewer comments, each once'
+    texts = [c[2]['message'] for c in all_replies]
+    assert len(set(texts)) == len(texts), texts
+    by_target = dict(zip(targets, texts))
+    for c in good[:4] + [good[5], good[7]]:      # guesses, right (3, #3) and wrong: same neutral family, no number, no verdict
+        t = by_target[c['id']]
+        assert not any(ch.isdigit() for ch in t.replace('48h', '')), t
+        assert not any(w in t.lower() for w in ('correct', 'got it', 'close', 'almost', 'nailed', 'right!', 'wrong')), t
+    for c in skip:
+        assert not [r for r in c['replies'] if r.get('text', '').startswith(tuple(texts))] or c['username'] == 'answered'
+    e.tick('2026-12-10 21:48')
+    assert len(posts_of(e.fake, 'replies')) == 8, 'nothing is answered twice'
+    e.close()
+
+
+@test
+def after_the_reveal_guesses_get_a_verdict():
+    e = Env()
+    e.tick('2026-12-10 19:50')
+    media = e.fake.media[0]
+    e.tick('2026-12-12 20:18')
+    right = e.fake.add_comment(media, '3', 'winner', ts('2026-12-12 20:30'))
+    wrong = e.fake.add_comment(media, '8', 'unlucky', ts('2026-12-12 20:31'))
+    asks = e.fake.add_comment(media, "what's the answer?", 'curious', ts('2026-12-12 20:32'))
+    e.tick('2026-12-12 20:48')
+    by = {c[1].split('/')[1]: c[2]['message'] for c in posts_of(e.fake, 'replies')}
+    assert any(by[right['id']].startswith(o.format(n=3)) for o in textgen.POOLS['right'][0]), by[right['id']]
+    assert any(by[wrong['id']].startswith(o.format(n=3)) for o in textgen.POOLS['wrong'][0]), by[wrong['id']]
+    assert '#3' in by[asks['id']]
+    e.close()
+
+
+@test
+def old_comments_and_the_daily_cap_are_respected():
+    e = Env()
+    e.tick('2026-12-10 19:50')
+    media = e.fake.media[0]
+    e.fake.add_comment(media, '5', 'old_timer', ts('2026-12-10 20:10'))
+    e.tick('2026-12-13 21:18')                       # the comment is now older than 72 h
+    assert not posts_of(e.fake, 'replies')
+    e.fake.add_comment(media, '6', 'fresh', ts('2026-12-13 21:20'))
+    s = e.state()
+    s['reply_times'] = [ts('2026-12-13 21:00')] * 180
+    store_path = os.path.join(e.dir, '.state', 'state.json')
+    json.dump(s, open(store_path, 'w'))
+    e.tick('2026-12-13 21:48')
+    assert not posts_of(e.fake, 'replies'), 'daily cap reached'
+    e.close()
+
+
+@test
+def falls_back_to_another_host_and_alerts_when_all_fail():
+    e = Env()
+    e.hosts = 'a=%s/files/a,b=%s/files/b' % (e.fake.url, e.fake.url)
+    e.fake.fail_marker = {'/files/a/'}
+    e.tick('2026-12-10 19:50')
+    made = posts_of(e.fake, 'media')
+    assert len(made) == 2 and '/files/a/' in made[0][2]['video_url'] and '/files/b/' in made[1][2]['video_url']
+    assert len(posts_of(e.fake, 'media_publish')) == 1 and not e.fake.issues
+    e.fake.fail_marker = {'/files/a/', '/files/b/'}
+    e.tick('2026-12-11 19:50')
+    assert len(posts_of(e.fake, 'media_publish')) == 1 and len(e.fake.issues) == 1 and 'p38' in e.fake.issues[0]['title'], e.fake.issues
+    e.tick('2026-12-11 20:18'), e.tick('2026-12-11 20:48'), e.tick('2026-12-11 21:18')
+    assert len(posts_of(e.fake, 'media')) == 2 + 2 + 2, 'two attempts per day, then it waits for tomorrow'
+    assert len(e.fake.issues) == 1
+    e.fake.fail_marker = set()
+    e.tick('2026-12-12 19:50')
+    assert e.state()['posts']['p38']['media_id'] and e.fake.issues[0]['state'] == 'closed'
+    e.close()
+
+
+@test
+def unreachable_file_host_is_skipped_without_bothering_instagram():
+    e = Env()
+    e.hosts = 'a=%s/files/a,b=%s/files/b' % (e.fake.url, e.fake.url)
+    e.fake.down = {'a'}
+    e.tick('2026-12-10 19:50')
+    made = posts_of(e.fake, 'media')
+    assert len(made) == 1 and '/files/b/' in made[0][2]['video_url']
+    e.close()
+
+
+@test
+def a_lost_publish_answer_does_not_cause_a_double_post():
+    e = Env()
+    e.fake.publish_lost = True
+    e.tick('2026-12-10 19:50')
+    assert len(e.fake.media) == 1 and e.state()['pending'], 'published, but the bot could not know'
+    e.tick('2026-12-10 20:18')
+    s = e.state()
+    assert len(e.fake.media) == 1 and len(posts_of(e.fake, 'media_publish')) == 1, 'not published again'
+    assert s['posts']['p37']['media_id'] == e.fake.media[0]['id'] and not s['posts']['p37'].get('adopted') and s['pending'] is None
+    assert [c['text'] for c in reversed(e.fake.media[0]['comments'])] == [e.posts['p37'][k] for k in ('pinned', 'ytinv', 'roblox')]
+    e.close()
+
+
+@test
+def slow_processing_is_picked_up_by_the_next_run():
+    e = Env()
+    e.fake.ready_after = 30
+    e.tick('2026-12-10 19:50')
+    assert not posts_of(e.fake, 'media_publish') and e.state()['pending']['pid'] == 'p37'
+    e.fake.ready_after = 1
+    e.tick('2026-12-10 20:18')
+    assert len(posts_of(e.fake, 'media')) == 1 and len(posts_of(e.fake, 'media_publish')) == 1
+    e.close()
+
+
+@test
+def interrupted_comments_are_completed_without_duplicates():
+    e = Env()
+    e.tick('2026-12-10 19:50')
+    media = e.fake.media[0]
+    s = e.state()
+    del s['posts']['p37']['comments']['ytinv'], s['posts']['p37']['comments']['roblox']     # as if the run died after the first comment
+    media['comments'] = [c for c in media['comments'] if c['text'] != e.posts['p37']['roblox']]
+    json.dump(s, open(os.path.join(e.dir, '.state', 'state.json'), 'w'))
+    e.tick('2026-12-10 20:18')
+    texts = [c['text'] for c in media['comments']]
+    assert all(texts.count(e.posts['p37'][k]) == 1 for k in ('pinned', 'ytinv', 'roblox')), texts
+    e.close()
+
+
+@test
+def bad_token_raises_one_alert_and_recovers():
+    e = Env()
+    e.fake.tokens.clear()
+    assert e.tick('2026-12-10 19:50') == 0 and e.tick('2026-12-10 20:18') == 0
+    assert len(e.fake.issues) == 1 and 'anahtar' in e.fake.issues[0]['title'].lower() and not e.fake.writes()
+    e.fake.tokens[IG_TOKEN] = 'ig'
+    e.tick('2026-12-10 20:48')
+    assert e.fake.issues[0]['state'] == 'closed' and len(posts_of(e.fake, 'media_publish')) == 1
+    e.close()
+
+
+@test
+def token_is_refreshed_weekly_and_kept_sealed():
+    e = Env()
+    new = 'IGAArefreshedTOKEN999999999999999999'
+    e.fake.refresh_to = new
+    e.tick('2026-12-10 12:18')
+    e.tick('2026-12-14 12:18')
+    assert not [c for c in e.fake.calls if c[1] == '/refresh_access_token'], 'not before a week'
+    e.tick('2026-12-17 12:48')
+    assert len([c for c in e.fake.calls if c[1] == '/refresh_access_token']) == 1
+    raw = open(os.path.join(e.dir, '.state', 'state.json')).read()
+    assert new not in raw and IG_TOKEN not in raw and e.state()['token']['enc'].startswith('v1.')
+    n = len(e.fake.calls)
+    e.tick('2026-12-17 13:18')
+    assert {c[3] for c in e.fake.calls[n:]} == {new}, 'the refreshed token is the one in use'
+    assert len([c for c in e.fake.calls if c[1] == '/refresh_access_token']) == 1
+    assert new not in e.out and IG_TOKEN not in e.out and KEY not in e.out
+    other = 'IGAAbrandNEWsecret77777777777777777'       # the owner pastes a new token into the secret
+    e.fake.tokens[other] = 'ig'
+    e.token = other
+    n = len(e.fake.calls)
+    e.tick('2026-12-18 13:18')
+    assert {c[3] for c in e.fake.calls[n:]} == {other} and 'enc' not in e.state()['token']
+    e.close()
+
+
+@test
+def unified_login_tokens_use_the_facebook_host_layout():
+    e = Env(token=FB_TOKEN)
+    e.tick('2026-12-10 19:50')
+    paths = [c[1] for c in e.fake.calls]
+    uid = e.fake.account['user_id']
+    assert '/me/assigned_instagram_accounts' in paths and '/%s/media' % uid in paths and '/%s/media_publish' % uid in paths
+    assert not [p for p in paths if p.startswith('/me/media') or p == '/refresh_access_token'], paths
+    assert len(e.fake.media) == 1 and e.state()['ig']['api'] == 'fb' and 'instagram_content_publish' in e.state()['token']['scopes']
+    e.fake.fb_expires_at = int(ts('2026-12-16 12:00'))
+    e.tick('2026-12-11 21:48'), e.tick('2026-12-12 22:18')
+    assert [i for i in e.fake.issues if 'süresi' in i['title']], 'warns before a token with an end date runs out'
+    e.close()
+
+
+@test
+def paused_means_silent():
+    e = Env(cfg={'paused': True})
+    assert e.tick('2026-12-10 19:50') == 0 and not e.fake.calls
+    e2 = Env()
+    open(os.path.join(e2.dir, 'PAUSE'), 'w').close()
+    assert e2.tick('2026-12-10 19:50') == 0 and not e2.fake.calls
+    os.remove(os.path.join(e2.dir, 'PAUSE'))
+    assert e2.tick('2026-12-10 20:18') == 0 and len(posts_of(e2.fake, 'media_publish')) == 1
+    e.close(), e2.close()
+
+
+@test
+def queue_alerts_and_pinned_dates():
+    e = Env(queue=[{'id': 'p37'}, {'id': 'p38'}, {'id': 'p39', 'date': '2026-12-10'}, {'id': 'p40'}, {'id': 'p41'}])
+    e.tick('2026-12-10 19:50')
+    assert e.state()['days']['2026-12-10']['posted'] == 'p39', 'the video pinned to today goes first'
+    assert not e.fake.issues
+    e.tick('2026-12-11 19:50')
+    assert e.state()['days']['2026-12-11']['posted'] == 'p37'
+    assert len(e.fake.issues) == 1 and '3 video' in e.fake.issues[0]['title']
+    for day in ('12', '13', '14'):
+        e.tick('2026-12-%s 19:50' % day)
+    titles = [i['title'] for i in e.fake.issues]
+    assert any('Kuyruk bitti' in t for t in titles), titles
+    assert len(posts_of(e.fake, 'media_publish')) == 5
+    e.tick('2026-12-15 19:50')
+    assert len(posts_of(e.fake, 'media_publish')) == 5
+    e.close()
+
+
+@test
+def wrong_bot_key_blocks_only_the_answers():
+    e = Env()
+    e.key = 'cd' * 32
+    e.tick('2026-12-10 19:50')
+    assert len(posts_of(e.fake, 'media_publish')) == 1
+    first = e.fake.media[0]
+    e.tick('2026-12-12 20:18')
+    assert any('BOT_KEY' in i['title'] for i in e.fake.issues) and len(first['comments']) == 3
+    assert len(posts_of(e.fake, 'media_publish')) == 2, 'posting carries on without the key'
+    e.key = KEY
+    e.tick('2026-12-12 20:48')
+    assert e.reveal['p37'] in [c['text'] for c in first['comments']]
+    assert [i for i in e.fake.issues if 'BOT_KEY' in i['title']][0]['state'] == 'closed'
+    e.close()
+
+
+@test
+def secrets_never_reach_the_log_or_the_state_file():
+    e = Env()
+    e.tick('2026-12-10 12:00', 'dry'), e.tick('2026-12-10 12:00', 'status'), e.tick('2026-12-10 19:50'), e.tick('2026-12-11 19:50')
+    raw = open(os.path.join(e.dir, '.state', 'state.json')).read()
+    for secret in (IG_TOKEN, KEY, 'ghs_test') + tuple(e.reveal.values()):
+        assert secret not in e.out, 'leaked into the log'
+        assert secret not in raw, 'leaked into the state file'
+    e.close()
+
+
+if __name__ == '__main__':
+    failed = 0
+    only = sys.argv[1:]
+    for fn in TESTS:
+        if only and fn.__name__ not in only:
+            continue
+        try:
+            fn()
+            print('ok    ', fn.__name__)
+        except Exception as exc:
+            failed += 1
+            import traceback
+            print('FAILED', fn.__name__, '->', type(exc).__name__, str(exc)[:600])
+            traceback.print_exc(limit=3)
+    print('\n%d of %d tests passed' % (len([t for t in TESTS if not only or t.__name__ in only]) - failed, len([t for t in TESTS if not only or t.__name__ in only])))
+    sys.exit(1 if failed else 0)

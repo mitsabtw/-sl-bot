@@ -1,0 +1,33 @@
+{
+ "ig_username": "shufflelab.games",
+ "api": "auto",
+ "api_version": {"ig": "v26.0", "fb": "v27.0"},
+ "tz_offset_hours": 3,
+ "post_time": "20:00",
+ "post_lead_min": 15,
+ "post_max_late_hours": 3.5,
+ "skip_if_posted_today": true,
+ "container_timeout_s": 420,
+ "media_hosts": ["pages", "raw", "jsdelivr"],
+ "own_comments": [
+  {"key": "pinned", "delay_s": 8},
+  {"key": "ytinv", "delay_s": 50},
+  {"key": "roblox", "delay_s": 50}
+ ],
+ "reveal_after_hours": 48,
+ "reveal_max_age_days": 10,
+ "reveal_scan_pages": 12,
+ "replies": {
+  "enabled": true,
+  "per_run": 4,
+  "gap_s": [25, 70],
+  "daily_cap": 180,
+  "max_media": 8,
+  "media_lookback_days": 7,
+  "comment_max_age_hours": 72,
+  "follow_cta_ratio": 0.8
+ },
+ "queue_low_alert": 3,
+ "token_refresh_days": 7,
+ "paused": true
+}
