@@ -26,16 +26,24 @@
   "Brave choice 😏 Follow and check back, the answer comes in 48h!",
   "Final answer? 👀 Follow to see if you were right, the answer drops in 48h!",
   "Noted 📝 Answer drops in 48h, follow so you don't miss it 👀",
-  "Confident! 😎 The reveal comes in 48h 🤐"
+  "Confident! 😎 The reveal comes in 48h 🤐",
+  "Okay okay 👀 Answer drops in 48h, follow so you don't miss it 👀",
+  "Writing that down 📝 Follow and check back, the answer comes in 48h!",
+  "Ooh, saving this one 📌 Follow and check back, the answer comes in 48h!",
+  "Locked in 🔒 Follow to see if you were right, the answer drops in 48h!"
  ],
  "replied": {
   "17878822110593713": 1796612882.196492,
   "18013583612778440": 1796612910.289134,
+  "18017893505763570": 1796617709.5148187,
   "18102216806399974": 1796612813.9163456,
   "18102398426450793": 1796612818.502657,
+  "18103581023561069": 1796617751.926825,
   "18127520903056244": 1796612968.6429398,
+  "18129398602927414": 1796617651.0312095,
   "18136047697614597": 1796612813.9163456,
   "18138496147781837": 1796612813.9163456,
+  "18199135684415554": 1796617785.4293826,
   "18359782318222104": 1796612813.9163456,
   "18405897829161361": 1796612813.9163456
  },
@@ -43,7 +51,11 @@
   1796612818.502657,
   1796612882.196492,
   1796612910.289134,
-  1796612968.6429398
+  1796612968.6429398,
+  1796617651.0312095,
+  1796617709.5148187,
+  1796617751.926825,
+  1796617785.4293826
  ],
  "token": {
   "checked_at": 1796612812.6170926,
