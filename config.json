@@ -17,9 +17,9 @@
  "reveal_scan_pages": 12,
  "replies": {
   "enabled": true,
-  "per_run": 8,
+  "per_run": 10,
   "gap_s": [15, 40],
-  "daily_cap": 400,
+  "daily_cap": 500,
   "max_media": 8,
   "media_lookback_days": 7,
   "comment_max_age_hours": 72,
