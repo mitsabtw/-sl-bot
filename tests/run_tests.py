@@ -40,6 +40,8 @@ class Env:
         config = json.load(open(os.path.join(REPO, 'config.json')))
         config['paused'] = False
         config['own_comments'] = [{'key': 'pinned', 'delay_s': 8}, {'key': 'ytinv', 'delay_s': 50}, {'key': 'roblox', 'delay_s': 50}]
+        config['replies'] = {'enabled': True, 'per_run': 4, 'gap_s': [25, 70], 'daily_cap': 180, 'max_media': 8, 'media_lookback_days': 7,
+                             'comment_max_age_hours': 72, 'follow_cta_ratio': 0.8, 'scan_pages': 6}
         config.update(cfg or {})
         os.makedirs(os.path.join(self.dir, 'docs/media'))
         for i, p in enumerate(PIDS):
@@ -150,7 +152,9 @@ def the_shipped_settings_are_sane():
     live = json.load(open(os.path.join(REPO, 'config.json')))
     posts = json.load(open(os.path.join(REPO, 'posts.json'), encoding='utf-8'))
     queue = json.load(open(os.path.join(REPO, 'queue.json')))
-    assert all(c['key'] in ('pinned', 'ytinv', 'roblox') for c in live['own_comments']) and live['replies']['per_run'] <= 5
+    assert all(c['key'] in ('pinned', 'ytinv', 'roblox') for c in live['own_comments'])
+    r = live['replies']
+    assert r['per_run'] <= 20 and r['daily_cap'] <= 800 and r['gap_s'][0] >= 10, 'reply limits stay within a cautious range'
     for q in queue:
         p = posts[q['id']]
         assert os.path.exists(os.path.join(REPO, p['video'])) and os.path.exists(os.path.join(REPO, p['cover'])), q['id']
@@ -265,6 +269,46 @@ def after_the_reveal_guesses_get_a_verdict():
     assert any(by[right['id']].startswith(o.format(n=3)) for o in textgen.POOLS['right'][0]), by[right['id']]
     assert any(by[wrong['id']].startswith(o.format(n=3)) for o in textgen.POOLS['wrong'][0]), by[wrong['id']]
     assert '#3' in by[asks['id']]
+    e.close()
+
+
+@test
+def instagram_pushback_pauses_replies_but_not_posting():
+    e = Env()
+    e.tick('2026-12-10 19:50')
+    media = e.fake.media[0]
+    for i in range(6):
+        e.fake.add_comment(media, str(i + 1), 'fan%d' % i, ts('2026-12-10 20:30') + i)
+    e.fake.reply_fail = (400, 368)
+    e.tick('2026-12-10 20:48')
+    s = e.state()
+    assert len(posts_of(e.fake, 'replies')) == 1 and s['reply_pause_until'] > ts('2026-12-11 06:00'), 'one refusal is enough to stop'
+    assert any('yanıtlarını sınırladı' in i['title'] for i in e.fake.issues)
+    e.fake.reply_fail = None
+    e.tick('2026-12-10 21:18'), e.tick('2026-12-11 02:18')
+    assert len(posts_of(e.fake, 'replies')) == 1, 'silent during the pause'
+    e.tick('2026-12-11 19:50')
+    assert len(posts_of(e.fake, 'media_publish')) == 2, 'posting is not affected'
+    assert len(posts_of(e.fake, 'replies')) > 1, 'replies resume after the pause'
+    e.close()
+
+
+@test
+def a_long_comment_list_is_worked_through_newest_first():
+    e = Env(cfg={'replies': {'enabled': True, 'per_run': 10, 'gap_s': [5, 6], 'daily_cap': 500, 'max_media': 8, 'media_lookback_days': 7,
+                             'comment_max_age_hours': 72, 'follow_cta_ratio': 0.8, 'scan_pages': 6}})
+    e.tick('2026-12-10 19:50')
+    media = e.fake.media[0]
+    made = [e.fake.add_comment(media, str(i % 12 + 1), 'fan%d' % i, ts('2026-12-10 20:05') + i) for i in range(130)]
+    e.tick('2026-12-10 21:18')
+    first = [c[1].split('/')[1] for c in posts_of(e.fake, 'replies')]
+    assert len(first) == 10 and set(first) == {c['id'] for c in made[-10:]}, 'the ten newest come first'
+    for hhmm in ('21:33', '21:48', '22:03', '22:18', '22:33', '22:48', '23:03', '23:18', '23:33', '23:48', '00:03', '00:18'):
+        e.tick('2026-12-1%s %s' % ('0' if hhmm > '20' else '1', hhmm))
+    done = [c[1].split('/')[1] for c in posts_of(e.fake, 'replies')]
+    assert len(done) == 130 and set(done) == {c['id'] for c in made}, 'everyone got exactly one reply (%d)' % len(done)
+    texts = [c[2]['message'] for c in posts_of(e.fake, 'replies')]
+    assert len(set(texts)) == len(texts), 'no sentence is used twice while fresh ones remain'
     e.close()
 
 

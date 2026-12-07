@@ -22,6 +22,7 @@ def load():
     s.setdefault('replied', {})      # comment id -> time
     s.setdefault('reply_times', [])  # times of replies in the last 24 h (daily cap)
     s.setdefault('recent_replies', [])
+    s.setdefault('reply_pause_until', 0)
     s.setdefault('alerts', {})       # alert key -> issue number
     s.setdefault('token', {})
     s.setdefault('days', {})         # local day -> {posted, attempts, skipped}
@@ -36,6 +37,6 @@ def save(state):
 def prune(state, now):
     state['replied'] = {k: v for k, v in state['replied'].items() if now - v < 12 * 86400}
     state['reply_times'] = [t for t in state['reply_times'] if now - t < 86400]
-    state['recent_replies'] = state['recent_replies'][-60:]
+    state['recent_replies'] = state['recent_replies'][-120:]
     keep = sorted(state['days'])[-14:]
     state['days'] = {k: state['days'][k] for k in keep}

@@ -88,14 +88,19 @@ def classify(text):
 
 
 # ---- replies: opener + closer, picked so that the same sentence does not come back soon ----
-GUESS_OPEN = ['Locked in 🔒', 'Bold guess 👀', 'Ooh, saving this one 📌', 'Noted 📝', 'Got it ✍️', 'Interesting pick 🤔', 'Brave choice 😏',
+GUESS_OPEN = ['Locked in 🔒', 'Bold guess 👀', 'Ooh, saving this one 📌', 'Noted 📝', 'Interesting pick 🤔', 'Brave choice 😏',
               'Okay okay 👀', 'Confident! 😎', "Hmm, we'll see 🤫", 'Final answer? 👀', 'Writing that down 📝', 'Love the confidence 😎',
-              'Guess received 📬']
+              'Guess received 📬', 'Locked in! 🔐', 'Your guess is in ✅', 'Ooh, interesting 👀', 'Saved your guess 💾', 'No take-backs 😏',
+              'You sound sure 😎', 'Hmm 🤔 could be!', 'Alright, locked 🔒', 'Guess noted ✍️', 'In the books 📖', 'Sealed 🔏',
+              'Quick eyes? 👁️ We will see', 'Okay, I see you 👀', 'That was fast ⚡']
 ASK_OPEN = ['No spoilers yet 🤐', 'Patience 😏', 'Not yet 👀', 'Soon! ⏳', "Can't tell you yet 🤫", 'Good things take time 😏']
 WAIT_CTA = ["Answer drops {when}, follow so you don't miss it 👀", 'Follow to see if you were right, the answer drops {when}!',
             'The reveal comes {when}. Follow so you catch it 👀', 'Follow and check back, the answer comes {when}!',
-            "We'll find out {when}. Follow so you don't miss it!"]
-WAIT_PLAIN = ['Answer drops {when} 👀', "We'll see {when}!", 'The reveal comes {when} 🤐', 'Check back {when} 👀']
+            "We'll find out {when}. Follow so you don't miss it!", 'Follow for the answer, it drops {when} 👀',
+            'The answer lands {when}. Follow to see it!', 'Follow so you see the reveal {when}!',
+            'Answer comes {when}, follow to find out 👀']
+WAIT_PLAIN = ['Answer drops {when} 👀', "We'll see {when}!", 'The reveal comes {when} 🤐', 'Check back {when} 👀',
+              'Answer comes {when}!', 'Find out {when} 👀']
 POOLS = {
     'easy': (['Too easy? 😏', 'Big talk 😏', 'Okay genius 🧠', 'Easy mode for you, huh 😏', 'Sharp eyes 👁️'],
              ['Follow for more, they get way harder!', "Try the next one, follow so you don't miss it!", 'Follow and prove it on the next level!',
@@ -153,10 +158,12 @@ def reply(kind, revealed, answer, hours_left, rng, recent, cta_ratio=0.8):
                 return None
             name = 'told'
         openers, with_cta, plain = POOLS[name]
-    text = None
-    for _ in range(30):
-        closer = rng.choice(with_cta if rng.random() < cta_ratio else plain)
-        text = (rng.choice(openers) + ' ' + closer).format(when=when_phrase(hours_left), n=answer)
+    closers = with_cta if rng.random() < cta_ratio else plain
+    texts = [(o + ' ' + c).format(when=when_phrase(hours_left), n=answer) for o in openers for c in closers]
+    rng.shuffle(texts)
+    for text in texts:
         if text not in recent:
-            break
-    return text
+            return text
+    # every sentence of this kind was used lately: take the one whose last use is furthest back
+    last_use = {t: i for i, t in enumerate(recent)}
+    return min(texts, key=lambda t: last_use.get(t, -1))

@@ -92,14 +92,24 @@ def reveals(ctx):
             util.log('%s: cevap yorumu yazılamadı:' % pid, e)
 
 
+def _blocked(e):
+    """Instagram saying "you are doing this too much" (as opposed to one comment that cannot be answered)."""
+    text = (e.message or '').lower()
+    return e.code == 368 or any(w in text for w in ('abusive', 'spam', 'blocked', 'restricted', 'too many', 'try again later'))
+
+
 def replies(ctx):
-    """Answer a few new comments per run, never the same sentence twice in a row."""
+    """Answer new comments, newest first, never the same sentence twice in a row."""
     cfg, state, client = ctx.cfg['replies'], ctx.state, ctx.client
     if not cfg.get('enabled'):
         return
     now = util.now()
+    if state.get('reply_pause_until', 0) > now:
+        util.log('yanıtlar %s\'e kadar bekletiliyor (Instagram sınır koydu)' % util.stamp(state['reply_pause_until'], ctx.cfg['tz_offset_hours']))
+        return
     budget = min(cfg['per_run'], cfg['daily_cap'] - len([t for t in state['reply_times'] if now - t < 86400]))
     if budget <= 0:
+        util.log('bugünkü yanıt sınırı doldu')
         return
     recent = sorted(((rec['posted_at'], pid) for pid, rec in state['posts'].items()
                      if rec.get('media_id') and now - rec['posted_at'] <= cfg['media_lookback_days'] * 86400), reverse=True)[:cfg['max_media']]
@@ -107,7 +117,9 @@ def replies(ctx):
     for _, pid in recent:
         rec = state['posts'][pid]
         try:
-            for c in client.comments(rec['media_id'], max_pages=2):
+            for c in client.comments(rec['media_id'], max_pages=cfg.get('scan_pages', 6)):
+                if len(found) >= budget * 3 and not ctx.dry:
+                    break                                 # plenty for this run; the rest waits for the next one
                 cid = str(c.get('id') or '')
                 if not cid or cid in state['replied'] or c.get('parent_id') or c.get('hidden') or client.mine(c):
                     continue
@@ -129,6 +141,14 @@ def replies(ctx):
             if e.rate:
                 break
     found.sort(reverse=True)
+    if found and ctx.dry:
+        kinds = {}
+        for item in found:
+            kinds[item[3][0]] = kinds.get(item[3][0], 0) + 1
+        util.log('yanıt bekleyen yorum: %d (%s); bir çalışmada en çok %d tanesi yanıtlanır' % (len(found), ', '.join('%s %d' % kv for kv in sorted(kinds.items())), budget))
+        budget = min(budget, 5)                            # a few examples are enough in the log
+    elif found:
+        util.log('yanıt bekleyen yorum: %s%d' % ('en az ' if len(found) >= budget * 3 else '', len(found)))
     answers = None
     sent = 0
     for _, cid, pid, kind in found:
@@ -159,7 +179,18 @@ def replies(ctx):
             if e.auth:
                 raise
             util.log('yanıt yazılamadı:', e)
-            if e.rate or e.transient:
+            if _blocked(e):
+                state['reply_pause_until'] = util.now() + cfg.get('pause_hours_on_block', 12) * 3600
+                ctx.save()
+                alerts.raise_alert(ctx, 'reply_block', 'Instagram yorum yanıtlarını sınırladı',
+                                   'Instagram bir yanıtı reddetti (%s). Bot yanıt yazmayı %d saat durdurdu, paylaşımlar etkilenmez. '
+                                   'Sık tekrarlanırsa `config.json` → `replies` içindeki `per_run` ve `daily_cap` değerlerini düşürmek gerekir.'
+                                   % (e.message, cfg.get('pause_hours_on_block', 12)))
+                break
+            if e.rate:
+                state['reply_pause_until'] = util.now() + 3600
+                break
+            if e.transient:
                 break
             state['replied'][cid] = util.now()            # e.g. the comment was deleted meanwhile: do not try again
             continue
