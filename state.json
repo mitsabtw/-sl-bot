@@ -1,1 +1,53 @@
-{}
+{
+ "alerts": {},
+ "days": {
+  "2026-12-06": {
+   "posted": "p40"
+  },
+  "2026-12-07": {}
+ },
+ "fails": 0,
+ "ig": {
+  "api": "fb",
+  "id": "17841409282145136",
+  "username": "shufflelab.games"
+ },
+ "pending": null,
+ "posts": {
+  "p40": {
+   "adopted": true,
+   "comments": {},
+   "media_id": "18378468712245194",
+   "permalink": "https://www.instagram.com/reel/DgnW9wmq_qt/",
+   "posted_at": 1796577064.0
+  }
+ },
+ "recent_replies": [
+  "Brave choice 😏 Follow and check back, the answer comes in 48h!",
+  "Final answer? 👀 Follow to see if you were right, the answer drops in 48h!",
+  "Noted 📝 Answer drops in 48h, follow so you don't miss it 👀",
+  "Confident! 😎 The reveal comes in 48h 🤐"
+ ],
+ "replied": {
+  "17878822110593713": 1796612882.196492,
+  "18013583612778440": 1796612910.289134,
+  "18102216806399974": 1796612813.9163456,
+  "18102398426450793": 1796612818.502657,
+  "18127520903056244": 1796612968.6429398,
+  "18136047697614597": 1796612813.9163456,
+  "18138496147781837": 1796612813.9163456,
+  "18359782318222104": 1796612813.9163456,
+  "18405897829161361": 1796612813.9163456
+ },
+ "reply_times": [
+  1796612818.502657,
+  1796612882.196492,
+  1796612910.289134,
+  1796612968.6429398
+ ],
+ "token": {
+  "checked_at": 1796612812.6170926,
+  "first_seen": 1796612810.762673
+ },
+ "version": 1
+}
