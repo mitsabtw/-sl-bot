@@ -7,6 +7,7 @@ import io
 import json
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import time
@@ -25,6 +26,8 @@ FB_TOKEN = 'EAAtestTOKEN00000000000000000000002'
 PIDS = ['p37', 'p38', 'p39', 'p40', 'p41']
 ANSWERS = {'p37': 3, 'p38': 11, 'p39': 6, 'p40': 4, 'p41': 1}
 OFF = 3
+ROUNDS = {'enabled': True, 'max_minutes': 170, 'pause_s': [150, 240], 'fresh_post_minutes': 90, 'fresh_pause_s': 240,
+          'wait_for_post_minutes': 20, 'max_api_usage': 70}
 
 
 def ts(text):
@@ -42,6 +45,7 @@ class Env:
         config['own_comments'] = [{'key': 'pinned', 'delay_s': 8}, {'key': 'ytinv', 'delay_s': 50}, {'key': 'roblox', 'delay_s': 50}]
         config['replies'] = {'enabled': True, 'per_run': 4, 'gap_s': [25, 70], 'daily_cap': 180, 'max_media': 8, 'media_lookback_days': 7,
                              'comment_max_age_hours': 72, 'follow_cta_ratio': 0.8, 'scan_pages': 6}
+        config['rounds'] = {'enabled': False}
         config.update(cfg or {})
         os.makedirs(os.path.join(self.dir, 'docs/media'))
         for i, p in enumerate(PIDS):
@@ -58,8 +62,16 @@ class Env:
         self.hosts = 'a=%s/files/a' % self.fake.url
         self.out = ''
 
-    def tick(self, when, mode='tick'):
-        os.environ.update({'BOT_ROOT': self.dir, 'BOT_STATE': os.path.join(self.dir, '.state'), 'BOT_NOW': str(ts(when) if isinstance(when, str) else when),
+    def tick(self, when, mode='tick', started=None):
+        """One round. `started` is when the run this round belongs to began (default: now).
+        Afterwards self.next holds what the bot asked the runner script for: '240', '90 retry' or None."""
+        when = ts(when) if isinstance(when, str) else when
+        started = when if started is None else (ts(started) if isinstance(started, str) else started)
+        ask = os.path.join(self.dir, 'next')
+        if os.path.exists(ask):
+            os.remove(ask)
+        os.environ.update({'BOT_ROOT': self.dir, 'BOT_STATE': os.path.join(self.dir, '.state'), 'BOT_NOW': str(when),
+                           'BOT_NEXT_FILE': ask, 'BOT_RUN_STARTED': str(started),
                            'BOT_API_BASE': self.fake.url, 'BOT_MEDIA_BASE': self.hosts, 'IG_TOKEN': self.token, 'BOT_KEY': self.key, 'BOT_SEED': '7',
                            'GITHUB_API_URL': self.fake.url + '/gh', 'GITHUB_REPOSITORY': 'me/repo', 'GITHUB_TOKEN': 'ghs_test', 'NO_PROXY': '127.0.0.1,localhost',
                            'no_proxy': '127.0.0.1,localhost'})
@@ -70,7 +82,21 @@ class Env:
         self.out += buf.getvalue()
         self.last = buf.getvalue()
         self.elapsed = util.now() - float(os.environ['BOT_NOW'])
+        self.ended = util.now()
+        self.next = open(ask).read().strip() if os.path.exists(ask) else None
         return rc
+
+    def run_rounds(self, when, limit=200):
+        """What tools/run.sh does: round after round for as long as the bot asks. Returns the number of rounds."""
+        started = ts(when) if isinstance(when, str) else when
+        t, n = started, 0
+        while n < limit:
+            n += 1
+            assert self.tick(t, started=started) == 0, self.last
+            if not self.next:
+                break
+            t = self.ended + int(self.next.split()[0])
+        return n
 
     def state(self):
         return json.load(open(os.path.join(self.dir, '.state', 'state.json')))
@@ -155,6 +181,16 @@ def the_shipped_settings_are_sane():
     assert all(c['key'] in ('pinned', 'ytinv', 'roblox') for c in live['own_comments'])
     r = live['replies']
     assert r['per_run'] <= 20 and r['daily_cap'] <= 800 and r['gap_s'][0] >= 10, 'reply limits stay within a cautious range'
+    rounds = live['rounds']
+    workflow = open(os.path.join(REPO, '.github', 'workflows', 'bot.yml'), encoding='utf-8').read()
+    job_limit = int(workflow.split('timeout-minutes:')[1].split()[0])
+    script = open(os.path.join(REPO, 'tools', 'run.sh'), encoding='utf-8').read()
+    hard_stop = int(script.split('BOT_HARD_STOP_MIN:-')[1].split('}')[0])
+    assert 'bash tools/run.sh' in workflow
+    assert rounds['max_minutes'] + 20 <= hard_stop <= job_limit - 10, 'the bot stops by itself well before the script and GitHub would stop it'
+    assert rounds['pause_s'][0] >= 120 and rounds['fresh_pause_s'] >= 180 and rounds['wait_for_post_minutes'] <= 30 and rounds['fresh_post_minutes'] <= 120
+    hourly = 3600 / (r['per_run'] * sum(r['gap_s']) / 2 + sum(rounds['pause_s']) / 2) * r['per_run']
+    assert hourly <= 100, 'at most about a hundred replies an hour (%d)' % hourly
     for q in queue:
         p = posts[q['id']]
         assert os.path.exists(os.path.join(REPO, p['video'])) and os.path.exists(os.path.join(REPO, p['cover'])), q['id']
@@ -310,6 +346,229 @@ def a_long_comment_list_is_worked_through_newest_first():
     texts = [c[2]['message'] for c in posts_of(e.fake, 'replies')]
     assert len(set(texts)) == len(texts), 'no sentence is used twice while fresh ones remain'
     e.close()
+
+
+@test
+def one_wake_up_answers_everyone_round_after_round():
+    e = Env(cfg={'rounds': ROUNDS})
+    e.tick('2026-12-10 19:50')
+    media = e.fake.media[0]
+    made = [e.fake.add_comment(media, str(i % 12 + 1), 'fan%d' % i, ts('2026-12-10 21:40') + i) for i in range(11)]
+    e.tick('2026-12-10 22:10')                      # the video is no longer fresh: only waiting comments keep the run going
+    assert len(posts_of(e.fake, 'replies')) == 4 and e.next and 150 <= int(e.next) <= 240, e.next
+    assert 'bir tur daha: yanıt bekleyen yorum var' in e.last
+    before = len(posts_of(e.fake, 'replies'))
+    n = e.run_rounds(e.ended + int(e.next))
+    done = [c[1].split('/')[1] for c in posts_of(e.fake, 'replies')]
+    assert n == 2 and len(done) == 11 and set(done) == {c['id'] for c in made}, (n, len(done) - before)
+    assert e.next is None, 'nothing left: the run ends'
+    assert e.run_rounds('2026-12-10 23:40') == 1 and len(posts_of(e.fake, 'replies')) == 11, 'a later wake-up with nothing to do is one short round'
+    e.close()
+
+
+@test
+def a_fresh_video_is_watched_for_its_first_comments():
+    e = Env(cfg={'rounds': ROUNDS, 'own_comments': [{'key': 'pinned', 'delay_s': 8}]})
+    e.tick('2026-12-10 19:50')
+    assert e.next == '240' and 'video yeni' in e.last, e.last
+    media = e.fake.media[0]
+    early = e.fake.add_comment(media, '7', 'early_bird', ts('2026-12-10 20:03'))
+    late = None
+    n, seen = 1, []
+    while e.next:
+        t = e.ended + int(e.next)
+        if late is None and t >= ts('2026-12-10 21:20'):
+            late = e.fake.add_comment(media, '2', 'slow_one', ts('2026-12-10 21:19'))
+        e.tick(t, started='2026-12-10 19:50')
+        n += 1
+        seen.append(len(posts_of(e.fake, 'replies')))
+    assert seen[0] == 1 and early['replies'], 'a comment made minutes after posting is answered in the very next round'
+    assert late and late['replies'] and seen[-1] == 2, 'and one made 80 minutes in is answered too'
+    assert ts('2026-12-10 21:30') <= e.ended <= ts('2026-12-10 21:35'), 'the run ends when the first 90 minutes are over'
+    assert 22 <= n <= 26, n
+    assert len(posts_of(e.fake, 'media_publish')) == 1
+    e.close()
+
+
+@test
+def a_run_never_outlives_its_time_budget():
+    e = Env(cfg={'rounds': ROUNDS})
+    e.tick('2026-12-10 19:50')
+    media = e.fake.media[0]
+    for i in range(30):
+        e.fake.add_comment(media, str(i % 12 + 1), 'fan%d' % i, ts('2026-12-10 22:30') + i)
+    e.tick('2026-12-10 23:00', started='2026-12-10 20:12')       # 168 minutes in: no room for another pause
+    assert e.next is None and 'süresi doldu' in e.last, e.last
+    assert len(posts_of(e.fake, 'replies')) == 4, 'the round itself still does its work'
+    e.tick('2026-12-10 23:10')                                   # a fresh run starts with a fresh budget
+    assert e.next is not None
+    e.close()
+
+
+@test
+def no_extra_rounds_after_pushback_a_full_quota_or_when_switched_off():
+    e = Env(cfg={'rounds': ROUNDS})
+    e.tick('2026-12-10 19:50')
+    media = e.fake.media[0]
+    for i in range(20):
+        e.fake.add_comment(media, str(i % 12 + 1), 'fan%d' % i, ts('2026-12-10 22:30') + i)
+    e.fake.usage = 85
+    e.tick('2026-12-10 23:00')
+    assert e.next is None and 'kotasının %85' in e.last, e.last
+    e.fake.usage = 12
+    e.tick('2026-12-10 23:20')
+    assert e.next is not None and 'ek tur yok' not in e.last and 'kotası: %12 dolu' in e.last, e.last
+    e.fake.usage = None
+    e.fake.reply_fail = (400, 368)
+    e.tick('2026-12-10 23:40')
+    assert e.next is None and e.state()['reply_pause_until'] > 0, 'Instagram said stop: the run stops asking for more'
+    e.close()
+    e = Env()                                        # rounds switched off: the old one-round behaviour
+    e.tick('2026-12-10 19:50')
+    for i in range(20):
+        e.fake.add_comment(e.fake.media[0], str(i % 12 + 1), 'fan%d' % i, ts('2026-12-10 20:30') + i)
+    e.tick('2026-12-10 20:48')
+    assert e.next is None and len(posts_of(e.fake, 'replies')) == 4
+    e.close()
+
+
+@test
+def a_run_that_is_close_to_the_posting_time_stays_for_it():
+    e = Env(cfg={'rounds': ROUNDS})
+    e.tick('2026-12-10 19:10')
+    assert e.next is None, 'too early: the run just ends'
+    e.tick('2026-12-10 19:30')
+    assert e.next == str(15 * 60 + 2) and 'paylaşım saati yaklaşıyor' in e.last, e.next
+    assert not e.fake.writes()
+    n = e.run_rounds(e.ended + int(e.next))
+    assert len(posts_of(e.fake, 'media_publish')) == 1 and e.fake.media[0]['timestamp'] < ts('2026-12-10 20:01')
+    assert n > 1, 'and then it watches the fresh video'
+    e.tick('2026-12-11 19:30', 'dry')
+    assert e.next is None, 'a trial run never asks for more'
+    e.close()
+
+
+@test
+def a_slow_upload_or_a_network_failure_is_retried_within_the_run():
+    e = Env(cfg={'rounds': ROUNDS})
+    e.fake.ready_after = 30
+    e.tick('2026-12-10 19:50')
+    assert not posts_of(e.fake, 'media_publish') and e.next == '60' and 'video hâlâ işleniyor' in e.last, e.next
+    e.fake.ready_after = 1
+    e.tick(e.ended + 60, started='2026-12-10 19:50')
+    assert len(posts_of(e.fake, 'media')) == 1 and len(posts_of(e.fake, 'media_publish')) == 1
+    e.fake.broken = True
+    e.tick('2026-12-11 19:50')
+    assert e.next == '90 retry', e.next
+    e.fake.broken = False
+    e.tick(e.ended + 90, started='2026-12-11 19:50')
+    assert len(posts_of(e.fake, 'media_publish')) == 2, 'the retry posts the video'
+    e.token = 'IGAAwrongTOKEN000000000000000000009'
+    e.tick('2026-12-12 12:00')
+    assert e.next is None, 'a refused key is not something to retry'
+    e.close()
+
+
+STUB = '''import json, os, sys
+n = int(os.environ['BOT_ROUND'])
+plan = json.load(open('plan.json'))
+step = plan[min(n, len(plan)) - 1]
+with open(os.path.join('.state', 'state.json'), 'a') as f:
+    f.write('round %d\\n' % n)
+with open('seen', 'a') as f:
+    f.write('%s %d %s\\n' % (sys.argv[1], n, os.environ['BOT_RUN_STARTED']))
+if step.get('next') is not None:
+    with open(os.environ['BOT_NEXT_FILE'], 'w') as f:
+        f.write(step['next'])
+sys.exit(step.get('rc', 0))
+'''
+
+
+def runner(plan, mode='tick', **env):
+    """Run tools/run.sh with a stand-in for the bot. Returns (exit code, rounds done, commits saved, output)."""
+    d = tempfile.mkdtemp(prefix='slbot-run-')
+    git = ['git', '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'init.defaultBranch=main', '-c', 'advice.detachedHead=false']
+    full = {k: v for k, v in os.environ.items() if not k.startswith('BOT_')}
+    full.update({'GIT_CONFIG_GLOBAL': os.devnull, 'GIT_CONFIG_NOSYSTEM': '1'})           # this machine's own git settings stay out of it
+    try:
+        subprocess.run(git + ['init', '-q', '--bare', os.path.join(d, 'origin.git')], check=True, env=full)
+        subprocess.run(git + ['init', '-q', os.path.join(d, '.state')], check=True, env=full)
+        open(os.path.join(d, '.state', 'state.json'), 'w').write('start\n')
+        for cmd in (['add', '-A'], ['commit', '-q', '-m', 'first'], ['remote', 'add', 'origin', os.path.join(d, 'origin.git')], ['push', '-q', 'origin', 'HEAD:state']):
+            subprocess.run(git + ['-C', os.path.join(d, '.state')] + cmd, check=True, env=full)
+        open(os.path.join(d, 'stub.py'), 'w').write(STUB)
+        json.dump(plan, open(os.path.join(d, 'plan.json'), 'w'))
+        full.update({'MODE': mode, 'RUNNER_TEMP': d, 'BOT_PY': '%s %s' % (sys.executable, os.path.join(d, 'stub.py')), 'BOT_TEST_SLEEP': '0'})
+        full.update({k: str(v) for k, v in env.items()})
+        r = subprocess.run(['bash', os.path.join(REPO, 'tools', 'run.sh')], cwd=d, env=full, capture_output=True, text=True, timeout=120)
+        rounds = len(open(os.path.join(d, 'seen')).read().splitlines())
+        saved = int(subprocess.run(git + ['-C', os.path.join(d, 'origin.git'), 'rev-list', '--count', 'state'], capture_output=True, text=True, check=True, env=full).stdout) - 1
+        starts = {line.split()[2] for line in open(os.path.join(d, 'seen')).read().splitlines()}
+        assert len(starts) == 1, 'every round of a run is told the same starting time'
+        assert not os.path.exists(os.path.join(d, 'shufflebot-next'))
+        return r.returncode, rounds, saved, r.stdout + r.stderr
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+
+
+@test
+def the_runner_script_repeats_saves_and_always_stops():
+    assert runner([{'next': '200'}, {'next': '150\n'}, {}])[:3] == (0, 3, 3), 'three rounds, the records saved after each'
+    assert runner([{'next': '90 retry'}])[:2] == (0, 4), 'a failing round is retried three times, not for ever'
+    assert runner([{'next': '90 retry'}, {'next': '200'}, {'next': '90 retry'}, {'next': '90 retry'}, {'next': '90 retry'}, {'next': '90 retry'}])[1] == 6, \
+        'a good round in between resets the count'
+    for junk in ('abc', '99999', '1801', '0', '-5', '12 13', '12 13 14; rm -rf /', '$(touch pwned)', '5 retry now', '', '\n'):
+        rc, rounds, saved, out = runner([{'next': junk}])
+        assert (rc, rounds) == (0, 1), (junk, rc, rounds, out)
+    assert runner([{'next': '007'}, {}])[1] == 2, 'leading zeros are just a number'
+    assert runner([{'next': '200'}], mode='dry')[:3] == (0, 1, 0), 'a trial run is one round and saves nothing'
+    assert runner([{'next': '200'}], mode='status')[1] == 1
+    assert runner([{'next': '200', 'rc': 3}])[:2] == (3, 1), 'a crash ends the run and is reported'
+    assert runner([{'next': '1'}], BOT_MAX_ROUNDS=5)[1] == 5
+    assert runner([{'next': '120'}], BOT_HARD_STOP_MIN=1)[1] == 1, 'no pause that would cross the hard stop'
+
+
+@test
+def the_real_bot_under_the_runner_script_end_to_end():
+    """No stand-ins: tools/run.sh starts the bot as GitHub would, on the real clock, against the fake server."""
+    far = time.gmtime(time.time() + (OFF + 6) * 3600)                # a posting time six hours away: this test is about replies
+    e = Env(cfg={'rounds': dict(ROUNDS, pause_s=[1, 1]), 'post_time': '%02d:%02d' % (far.tm_hour, far.tm_min),
+                 'replies': {'enabled': True, 'per_run': 4, 'gap_s': [0.05, 0.1], 'daily_cap': 180, 'max_media': 8, 'media_lookback_days': 7,
+                             'comment_max_age_hours': 72, 'follow_cta_ratio': 0.8, 'scan_pages': 6}})
+    env = {k: v for k, v in os.environ.items() if not k.startswith('BOT_')}
+    env.update({'GIT_CONFIG_GLOBAL': os.devnull, 'GIT_CONFIG_NOSYSTEM': '1', 'PYTHONPATH': REPO, 'BOT_ROOT': e.dir, 'BOT_API_BASE': e.fake.url,
+                'BOT_MEDIA_BASE': e.hosts, 'IG_TOKEN': e.token, 'BOT_KEY': e.key, 'GITHUB_API_URL': e.fake.url + '/gh', 'GITHUB_REPOSITORY': 'me/repo',
+                'GITHUB_TOKEN': 'ghs_test', 'NO_PROXY': '127.0.0.1,localhost', 'no_proxy': '127.0.0.1,localhost', 'MODE': 'tick', 'RUNNER_TEMP': e.dir,
+                'BOT_TEST_SLEEP': '0'})
+    for k in ('HTTPS_PROXY', 'HTTP_PROXY', 'https_proxy', 'http_proxy'):
+        env.pop(k, None)
+    git = ['git', '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'init.defaultBranch=main']
+    now = time.time()
+    media = e.fake.add_media(e.posts['p37']['caption'], now - 3 * 3600)
+    made = [e.fake.add_comment(media, str(i % 12 + 1), 'fan%d' % i, now - 600 + i) for i in range(11)]
+    state_dir = os.path.join(e.dir, '.state')
+    os.makedirs(state_dir)
+    json.dump({'posts': {'p37': {'media_id': media['id'], 'posted_at': now - 3 * 3600, 'comments': {'pinned': '1'}}}}, open(os.path.join(state_dir, 'state.json'), 'w'))
+    try:
+        subprocess.run(git + ['init', '-q', '--bare', os.path.join(e.dir, 'origin.git')], check=True, env=env)
+        subprocess.run(git + ['init', '-q', state_dir], check=True, env=env)
+        for cmd in (['add', '-A'], ['commit', '-q', '-m', 'first'], ['remote', 'add', 'origin', os.path.join(e.dir, 'origin.git')], ['push', '-q', 'origin', 'HEAD:state']):
+            subprocess.run(git + ['-C', state_dir] + cmd, check=True, env=env)
+        r = subprocess.run(['bash', os.path.join(REPO, 'tools', 'run.sh')], cwd=e.dir, env=env, capture_output=True, text=True, timeout=180)
+        out = r.stdout + r.stderr
+        assert r.returncode == 0, out
+        done = [c[1].split('/')[1] for c in posts_of(e.fake, 'replies')]
+        assert len(done) == 11 and set(done) == {c['id'] for c in made}, (len(done), out)
+        assert out.count('hesap: @shufflelab.games') == 3 and out.count('bir tur daha: yanıt bekleyen yorum var') == 2, out
+        saved = subprocess.run(git + ['-C', os.path.join(e.dir, 'origin.git'), 'show', 'state:state.json'], capture_output=True, text=True, check=True, env=env).stdout
+        assert len(json.loads(saved)['replied']) == 11, 'the records on the state branch are complete'
+        commits = int(subprocess.run(git + ['-C', os.path.join(e.dir, 'origin.git'), 'rev-list', '--count', 'state'], capture_output=True, text=True, check=True, env=env).stdout)
+        assert commits == 4, 'saved after every round (%d)' % commits
+        for secret in (IG_TOKEN, KEY, 'ghs_test') + tuple(e.reveal.values()):
+            assert secret not in out and secret not in saved
+        assert not posts_of(e.fake, 'media') and not e.fake.issues
+    finally:
+        e.close()
 
 
 @test

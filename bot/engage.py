@@ -101,6 +101,7 @@ def _blocked(e):
 def replies(ctx):
     """Answer new comments, newest first, never the same sentence twice in a row."""
     cfg, state, client = ctx.cfg['replies'], ctx.state, ctx.client
+    ctx.reply_round = {'sent': 0, 'left': 0, 'open': False}      # read by main.another_round()
     if not cfg.get('enabled'):
         return
     now = util.now()
@@ -150,10 +151,12 @@ def replies(ctx):
     elif found:
         util.log('yanıt bekleyen yorum: %s%d' % ('en az ' if len(found) >= budget * 3 else '', len(found)))
     answers = None
-    sent = 0
+    sent = handled = 0
+    halted = False
     for _, cid, pid, kind in found:
         if sent >= budget:
             break
+        handled += 1
         rec = state['posts'][pid]
         revealed = bool(rec.get('reveal'))
         number = None
@@ -179,6 +182,7 @@ def replies(ctx):
             if e.auth:
                 raise
             util.log('yanıt yazılamadı:', e)
+            halted = e.rate or e.transient or _blocked(e)
             if _blocked(e):
                 state['reply_pause_until'] = util.now() + cfg.get('pause_hours_on_block', 12) * 3600
                 ctx.save()
@@ -200,6 +204,7 @@ def replies(ctx):
         state['recent_replies'].append(text)
         sent += 1
         ctx.save()
+    ctx.reply_round = {'sent': sent, 'left': len(found) - handled, 'open': not halted}
     if sent and not ctx.dry:
         util.log('%d yoruma yanıt verildi' % sent)
     elif not found:

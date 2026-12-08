@@ -27,6 +27,8 @@ class Fake:
         self.fb_expires_at = 0
         self.scopes = ['instagram_basic', 'instagram_content_publish', 'instagram_manage_comments', 'instagram_manage_messages']
         self.reply_fail = None              # (http status, code) for POST replies
+        self.usage = None                   # percent of the call allowance reported in the answer headers
+        self.broken = False                 # every API call answers "temporarily unavailable"
         fake = self
 
         class H(BaseHTTPRequestHandler):
@@ -54,6 +56,10 @@ class Fake:
                     else:
                         params.update(dict(urllib.parse.parse_qsl(raw.decode('utf-8'))))
                 status, obj, extra = fake.route(method, u.path, params, self.headers)
+                if fake.usage is not None and not u.path.startswith(('/files/', '/gh/')):
+                    extra = dict(extra or {})
+                    extra['X-Business-Use-Case-Usage'] = json.dumps({'17841400000000001': [
+                        {'type': 'instagram', 'call_count': fake.usage, 'total_cputime': 3, 'total_time': 4, 'estimated_time_to_regain_access': 0}]})
                 if isinstance(obj, bytes):
                     self._send(status, None, extra, raw=obj)
                 else:
@@ -125,6 +131,8 @@ class Fake:
             return self.github(method, path, p)
         path = re.sub(r'^/v\d+\.\d+', '', path)
         self.calls.append((method, path, {k: v for k, v in p.items() if k != 'access_token'}, p.get('access_token')))
+        if self.broken:
+            return self.err(500, 2, 'An unexpected error has occurred. Please retry your request later.')
         kind = self.tokens.get(p.get('access_token'))
         if not kind:
             return self.err(400, 190, 'Error validating access token: Session has expired')

@@ -57,6 +57,7 @@ class Client:
         self.use_me = False
         self._cf = 0
         self.calls = 0
+        self.usage = 0          # highest "percent of the allowance used" Meta has reported during this run
 
     # ---- transport ----
     def _request(self, method, url, body):
@@ -66,8 +67,10 @@ class Client:
         try:
             with urllib.request.urlopen(req, timeout=self.timeout) as r:
                 raw = r.read()
+                self._note_usage(r.headers)
         except urllib.error.HTTPError as e:
             raw = e.read() or b''
+            self._note_usage(e.headers)
             try:
                 err = (json.loads(raw.decode('utf-8', 'replace')) or {}).get('error') or {}
             except ValueError:
@@ -81,6 +84,26 @@ class Client:
             return json.loads(raw.decode('utf-8'))
         except ValueError:
             raise ApiError(200, 0, 0, 'okunamayan cevap', transient=True) from None
+
+    def _note_usage(self, headers):
+        """Meta reports, with every answer, how much of the call allowance is used up (in percent)."""
+        def walk(node):
+            if isinstance(node, dict):
+                for k, v in node.items():
+                    if k in ('call_count', 'total_time', 'total_cputime') and isinstance(v, (int, float)):
+                        yield v
+                    else:
+                        yield from walk(v)
+            elif isinstance(node, list):
+                for v in node:
+                    yield from walk(v)
+        for name in ('X-App-Usage', 'X-Business-Use-Case-Usage'):
+            try:
+                value = headers.get(name) if headers is not None else None
+                if value:
+                    self.usage = max([self.usage] + [int(v) for v in walk(json.loads(value))])
+            except (ValueError, TypeError, AttributeError):
+                pass
 
     def call(self, method, path, params=None, versioned=True, tries=None):
         p = {k: v for k, v in (params or {}).items() if v is not None}

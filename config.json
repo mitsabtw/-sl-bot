@@ -27,6 +27,15 @@
   "scan_pages": 6,
   "pause_hours_on_block": 12
  },
+ "rounds": {
+  "enabled": true,
+  "max_minutes": 170,
+  "pause_s": [150, 240],
+  "fresh_post_minutes": 90,
+  "fresh_pause_s": 240,
+  "wait_for_post_minutes": 20,
+  "max_api_usage": 70
+ },
  "queue_low_alert": 3,
  "token_refresh_days": 7,
  "paused": false

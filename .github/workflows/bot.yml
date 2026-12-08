@@ -22,7 +22,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 240
     steps:
       - name: Depoyu al
         uses: actions/checkout@v4
@@ -39,7 +39,8 @@ jobs:
           BOT_KEY: ${{ secrets.BOT_KEY }}
           GITHUB_TOKEN: ${{ github.token }}
           MODE: ${{ github.event.inputs.mode || 'tick' }}
-        run: python3 -m bot.main "$MODE"
+        # tur tur çalışır: bot "bir tur daha" dedikçe kayıtları saklayıp devam eder (tools/run.sh)
+        run: bash tools/run.sh
 
       - name: Kayıtları sakla
         if: always()

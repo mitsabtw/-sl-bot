@@ -9,9 +9,12 @@ Instagram'ın resmi API'siyle çalışır; şifre kullanmaz.
 - Paylaşımın ardından klasik "numaranı yaz" yorumunu atar. YouTube ve Roblox davetleri de hazır; `config.json` → `own_comments` listesine
   `ytinv` ve `roblox` eklenirse onları da yazar.
 - **48 saat sonra** cevap yorumunu atar.
-- Yarım saatte bir yeni yorumlara bakar ve her seferinde farklı bir cümleyle yanıt verir.
+- Yeni yorumlara her seferinde farklı bir cümleyle yanıt verir.
   Cevap açıklanmadan önce doğru ve yanlış tahminlere aynı türden yanıt verir, yani cevabı sızdırmaz.
   Spam, hakaret ve anlamadığı yorumları geçer.
+- **Tek uyanışta işi bitirir.** Bot her uyandığında tur tur çalışır: yanıt bekleyen yorum kaldıkça,
+  yeni video paylaşıldıktan sonraki ilk 90 dakika boyunca ve paylaşım saatine 20 dakikadan az kaldıysa
+  aynı çalışmanın içinde devam eder (bir çalışma en çok yaklaşık 3 saat sürer). Her turdan sonra kayıtlarını saklar.
 - O gün hesapta elle bir paylaşım yapıldıysa o gün paylaşmaz. Kuyruktaki bir videoyu elle paylaşırsan
   bunu fark eder, tekrar paylaşmaz ve sıradakine geçer.
 - Bir sorun olursa (video kabul edilmedi, anahtar geçersiz, kuyrukta 3 video kaldı) bu depoda bir
@@ -21,8 +24,10 @@ Instagram'ın resmi API'siyle çalışır; şifre kullanmaz.
 
 - **Yorum sabitleyemez.** Instagram'ın API'sinde sabitleme yok. Yorumu yazar; sabitlemek uygulamadan tek dokunuş.
 - **Profil biyografisini değiştiremez.**
-- **Her yoruma yanıt veremez.** Güvenli kalmak için çalışma başına 4, günde en fazla 180 yanıt yazar
-  (`config.json` → `replies`).
+- **Sınırsız hızda yanıt yazmaz.** Instagram'ı kızdırmamak için turda 10, saatte yaklaşık 75, günde en fazla 500 yanıt yazar
+  (`config.json` → `replies` ve `rounds`). Instagram bir yanıtı "çok fazla" diye reddederse 12 saat yanıt yazmaz ve issue açar.
+- **Kendi kendine uyanamaz.** Onu bir zamanlayıcı uyandırır: GitHub'ın kendi zamanlayıcısı (güvenilir değil, bazen saatlerce
+  hiç çalışmıyor) ya da dışarıdan `workflow_dispatch` çağrısı yapan bir servis (cron-job.org gibi).
 
 ## Dosyalar
 
@@ -34,6 +39,7 @@ Instagram'ın resmi API'siyle çalışır; şifre kullanmaz.
 | `docs/media/` | Videolar ve kapaklar. Instagram dosyaları buradan indirir. |
 | `config.json` | Saat, limitler, hangi yorumların atılacağı. |
 | `bot/` | Botun kodu (yalnızca Python standart kütüphanesi). |
+| `tools/run.sh` | GitHub Actions'ın çağırdığı betik: turu çalıştırır, kayıtları saklar, bot isterse bir tur daha başlatır. |
 | `tests/` | Sahte bir Instagram sunucusuyla uçtan uca testler: `python3 tests/run_tests.py` |
 | `state` dalı | Botun kendi kayıtları (ne paylaşıldı, hangi yoruma yanıt verildi). Elle dokunma. |
 
@@ -51,7 +57,7 @@ Anahtarın süresi dolmaya yaklaşırsa bot issue açarak haber verir.
 Actions → **bot** → *Run workflow*:
 
 - `dry`: hiçbir şey değiştirmeden ne yapacağını ve bir sorun olup olmadığını gösterir.
-- `tick`: normal çalışma (zamanlayıcı bunu yarım saatte bir kendisi yapar).
+- `tick`: normal çalışma (zamanlayıcının yaptığı şey). Yapılacak iş varsa uzun sürebilir, bu normal.
 - `status`: kuyruğu gösterir.
 
 ## Durdurma

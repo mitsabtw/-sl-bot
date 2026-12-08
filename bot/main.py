@@ -1,6 +1,7 @@
 """Entry point.  python3 -m bot.main tick | dry | status
 
-tick    one normal run (GitHub Actions calls this every half hour)
+tick    one normal round. On GitHub Actions tools/run.sh calls this, saves the records, and calls it again
+        for as long as the bot asks for another round (see another_round), so one wake-up finishes the work.
 dry     reads everything, changes nothing, and says what a tick would do
 status  shows the queue from the files alone
 """
@@ -27,6 +28,8 @@ class Ctx:
         seed = os.environ.get('BOT_SEED')
         self.rng = random.Random(int(seed)) if seed else random.Random()
         self._answers = False
+        self.reply_round = {'sent': 0, 'left': 0, 'open': False}     # filled in by engage.replies
+        self.offline = False                                         # Instagram could not be reached at all
 
     def save(self):
         if not self.dry:
@@ -100,6 +103,7 @@ def connect(ctx):
                                'Instagram anahtarı kabul edilmedi (%s).\n\nMeta panelinden yeni bir anahtar üretip depodaki **IG_TOKEN** gizli değişkenini '
                                'güncelle. Anahtarı başka hiçbir yere yazma.' % err.message)
         else:
+            ctx.offline = True
             state['fails'] = state.get('fails', 0) + 1
             util.log('Instagram\'a bağlanılamadı:', err)
             if state['fails'] >= 6:
@@ -229,6 +233,59 @@ def preview(ctx, media):
     return problems
 
 
+def another_round(ctx):
+    """(seconds to wait, why) when this run should do one more round, None when it is finished.
+
+    The wake-ups from outside can be hours apart, so a run does not stop after ten replies:
+    it carries on while comments are waiting, while a fresh video is collecting its first comments,
+    while an upload is still being processed, and across the last minutes before the posting time."""
+    r = ctx.cfg.get('rounds') or {}
+    if not r.get('enabled'):
+        return None
+    cfg, state, now = ctx.cfg, ctx.state, util.now()
+    if state.get('pending'):
+        return 60, 'video hâlâ işleniyor'
+    today, post_ts, start, end = posting.window(cfg, now)
+    d = state['days'].get(today) or {}
+    if (0 < start - now <= r.get('wait_for_post_minutes', 0) * 60 and not (d.get('posted') or d.get('skipped'))
+            and posting.next_item(ctx, today)):
+        return start - now + 2, 'paylaşım saati yaklaşıyor'
+    rr = ctx.reply_round
+    if not rr['open']:
+        return None
+    if ctx.client is not None and ctx.client.usage >= r.get('max_api_usage', 70):
+        util.log('Instagram çağrı kotasının %%%d\'i dolmuş, bu çalışmada ek tur yok' % ctx.client.usage)
+        return None
+    if rr['sent'] and rr['left']:
+        return ctx.rng.uniform(*r['pause_s']), 'yanıt bekleyen yorum var'
+    newest = max([rec['posted_at'] for rec in state['posts'].values() if rec.get('media_id')] or [0])
+    if now - newest <= r.get('fresh_post_minutes', 0) * 60:
+        return r['fresh_pause_s'], 'video yeni, yorumlar geliyor'
+    return None
+
+
+def plan_round(ctx, retry=None):
+    """Tell tools/run.sh (through the file named in BOT_NEXT_FILE) whether to call us again, and when."""
+    path = os.environ.get('BOT_NEXT_FILE')
+    r = ctx.cfg.get('rounds') or {}
+    if not path or ctx.mode != 'tick' or not r.get('enabled'):
+        return
+    plan = retry or another_round(ctx)
+    if not plan:
+        return
+    wait, why = max(1, int(round(plan[0]))), plan[1]
+    began = float(os.environ.get('BOT_RUN_STARTED') or 0) or util.now()
+    if util.now() + wait - began > r.get('max_minutes', 0) * 60:
+        util.log('bu çalışmanın süresi doldu (%s); kalan iş sonraki çalışmada' % why)
+        return
+    with open(path, 'w', encoding='utf-8') as f:
+        f.write('%d%s\n' % (wait, ' retry' if retry else ''))
+    util.log('%d sn sonra bir tur daha: %s' % (wait, why))
+
+
+RETRY = (90, 'Instagram\'a ulaşılamadı, yeniden denenecek')
+
+
 def run(mode):
     ctx = Ctx(mode)
     if mode == 'status':
@@ -242,6 +299,8 @@ def run(mode):
     try:
         conn = connect(ctx)
         if conn is None:
+            if ctx.offline:
+                plan_round(ctx, RETRY)
             return 2 if ctx.dry else 0
         client, secret = conn
         keep_token_fresh(ctx, secret)
@@ -257,9 +316,12 @@ def run(mode):
         engage.replies(ctx)
         housekeeping(ctx)
         ctx.save()
+        if client.usage >= 10:
+            util.log('Instagram çağrı kotası: %%%d dolu' % client.usage)
         if ctx.dry:
             util.log('DENEME BİTTİ: %s' % ('sorun yok, bot açılabilir' if not problems else '%d sorun var, yukarıda SORUN yazan satırlara bak' % problems))
             return 1 if problems else 0
+        plan_round(ctx)
         return 0
     except ApiError as e:
         if e.auth:
@@ -267,6 +329,8 @@ def run(mode):
                                'Instagram anahtarı çalışma sırasında reddedildi (%s). Meta panelinden yeni anahtar üretip **IG_TOKEN** gizli değişkenini güncelle.' % e.message)
         util.log('Instagram hatası, çalışma yarıda kesildi:', e)
         ctx.save()
+        if not e.auth and not e.rate:
+            plan_round(ctx, RETRY)
         return 2 if ctx.dry else 0
     except Exception:
         util.log('beklenmeyen hata:\n' + traceback.format_exc())
