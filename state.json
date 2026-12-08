@@ -42,14 +42,14 @@
    "comments": {},
    "media_id": "18378468712245194",
    "permalink": "https://www.instagram.com/reel/DgnW9wmq_qt/",
-   "posted_at": 1796577064.0
+   "posted_at": 1796577064.0,
+   "reveal": {
+    "at": 1796750063.0078146,
+    "id": "18182291281402468"
+   }
   }
  },
  "recent_replies": [
-  "Alright, locked 🔒 Answer drops tomorrow, follow so you don't miss it 👀",
-  "Okay okay 👀 Follow and check back, the answer comes tomorrow!",
-  "Love the confidence 😎 We'll see tomorrow!",
-  "Saved your guess 💾 Follow and check back, the answer comes tomorrow!",
   "Guess noted ✍️ The reveal comes tomorrow. Follow so you catch it 👀",
   "Final answer? 👀 Find out tomorrow 👀",
   "Final answer? 👀 Follow to see if you were right, the answer drops tomorrow!",
@@ -165,7 +165,11 @@
   "Hmm 🤔 could be! Follow and check back, the answer comes tomorrow!",
   "No take-backs 😏 The answer lands tomorrow. Follow to see it!",
   "That was fast ⚡ Check back tomorrow 👀",
-  "You sound sure 😎 Follow and check back, the answer comes tomorrow!"
+  "You sound sure 😎 Follow and check back, the answer comes tomorrow!",
+  "Guess noted ✍️ Follow so you see the reveal in 48h!",
+  "Saved your guess 💾 Follow so you see the reveal in 48h!",
+  "Quick eyes? 👁️ We will see Follow so you see the reveal in 48h!",
+  "Okay okay 👀 Answer comes in 48h, follow to find out 👀"
  ],
  "replied": {
   "17873025102658248": 1796727495.7749333,
@@ -290,6 +294,7 @@
   "18013229351779225": 1796726056.7960536,
   "18013583612778440": 1796612910.289134,
   "18013946678780064": 1796735571.8507009,
+  "18016795955989335": 1796750092.5235238,
   "18016988660996557": 1796722264.3368554,
   "18017893505763570": 1796617709.5148187,
   "18020346416751205": 1796722264.3368554,
@@ -333,6 +338,7 @@
   "18085969010371429": 1796731949.655338,
   "18086052359353606": 1796737274.5166726,
   "18086486978724432": 1796674968.940354,
+  "18088242110356045": 1796750133.182246,
   "18088588418754155": 1796737820.738554,
   "18088973063710638": 1796736059.7089682,
   "18090404816333856": 1796725993.1558216,
@@ -399,6 +405,7 @@
   "18114294986620849": 1796732753.0146227,
   "18114349808076165": 1796732324.0995314,
   "18114664646612126": 1796727930.2749007,
+  "18115081151184717": 1796750065.6530936,
   "18115180553144761": 1796729896.64919,
   "18115225364236245": 1796724267.9331322,
   "18115427999631796": 1796735060.7372227,
@@ -485,6 +492,7 @@
   "18139683136680263": 1796722264.3368554,
   "18139836040640900": 1796675030.856394,
   "18140155999676027": 1796734107.6916194,
+  "18140317903736167": 1796750156.6539469,
   "18140613496641464": 1796728313.7834504,
   "18140783488656322": 1796736507.3565753,
   "18140824972670117": 1796724836.8908274,
@@ -924,7 +932,11 @@
   1796749474.942553,
   1796749515.7194831,
   1796749552.0046494,
-  1796749571.2214181
+  1796749571.2214181,
+  1796750065.6530936,
+  1796750092.5235238,
+  1796750133.182246,
+  1796750156.6539469
  ],
  "token": {
   "checked_at": 1796722263.237546,
