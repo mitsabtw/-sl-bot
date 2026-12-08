@@ -108,15 +108,24 @@ def replies(ctx):
     if state.get('reply_pause_until', 0) > now:
         util.log('yanıtlar %s\'e kadar bekletiliyor (Instagram sınır koydu)' % util.stamp(state['reply_pause_until'], ctx.cfg['tz_offset_hours']))
         return
-    budget = min(cfg['per_run'], cfg['daily_cap'] - len([t for t in state['reply_times'] if now - t < 86400]))
+    used = len([t for t in state['reply_times'] if now - t < 86400])
+    room = cfg['daily_cap'] - used
+    # part of the day's allowance is kept for comments under a video in its first hours, when replies matter most
+    room_old = room - cfg.get('fresh_reserve', 0)
+    budget = min(cfg['per_run'], room)
     if budget <= 0:
         util.log('bugünkü yanıt sınırı doldu')
         return
+
+    def fresh(pid):
+        return now - state['posts'][pid]['posted_at'] <= cfg.get('fresh_hours', 3) * 3600
     recent = sorted(((rec['posted_at'], pid) for pid, rec in state['posts'].items()
                      if rec.get('media_id') and now - rec['posted_at'] <= cfg['media_lookback_days'] * 86400), reverse=True)[:cfg['max_media']]
     found = []
     for _, pid in recent:
         rec = state['posts'][pid]
+        if room_old <= 0 and not fresh(pid):
+            continue                                      # nothing may be written there today: no need to read it
         try:
             for c in client.comments(rec['media_id'], max_pages=cfg.get('scan_pages', 6)):
                 if len(found) >= budget * 3 and not ctx.dry:
@@ -151,12 +160,15 @@ def replies(ctx):
     elif found:
         util.log('yanıt bekleyen yorum: %s%d' % ('en az ' if len(found) >= budget * 3 else '', len(found)))
     answers = None
-    sent = handled = 0
+    sent = seen = kept_back = 0
     halted = False
     for _, cid, pid, kind in found:
         if sent >= budget:
             break
-        handled += 1
+        seen += 1
+        if sent >= room_old and not fresh(pid):
+            kept_back += 1                                # stays waiting: tomorrow, or when today's older replies age out
+            continue
         rec = state['posts'][pid]
         revealed = bool(rec.get('reveal'))
         number = None
@@ -204,8 +216,11 @@ def replies(ctx):
         state['recent_replies'].append(text)
         sent += 1
         ctx.save()
-    ctx.reply_round = {'sent': sent, 'left': len(found) - handled, 'open': not halted}
+    left = len([1 for _, _, pid, _ in found[seen:] if sent < room_old or fresh(pid)])
+    ctx.reply_round = {'sent': sent, 'left': left, 'open': not halted}
     if sent and not ctx.dry:
         util.log('%d yoruma yanıt verildi' % sent)
-    elif not found:
+    elif not found and room_old > 0:
         util.log('yanıt bekleyen yeni yorum yok')
+    if kept_back or room_old <= 0:
+        util.log('eski videoların bugünkü yanıt payı doldu; kalan %d yanıt yeni videonun ilk saatlerine ayrılı' % (room - sent))

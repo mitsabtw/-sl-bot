@@ -20,6 +20,8 @@
   "per_run": 10,
   "gap_s": [15, 40],
   "daily_cap": 500,
+  "fresh_reserve": 150,
+  "fresh_hours": 3,
   "max_media": 8,
   "media_lookback_days": 7,
   "comment_max_age_hours": 72,

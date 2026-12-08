@@ -181,6 +181,7 @@ def the_shipped_settings_are_sane():
     assert all(c['key'] in ('pinned', 'ytinv', 'roblox') for c in live['own_comments'])
     r = live['replies']
     assert r['per_run'] <= 20 and r['daily_cap'] <= 800 and r['gap_s'][0] >= 10, 'reply limits stay within a cautious range'
+    assert 0 <= r.get('fresh_reserve', 0) <= r['daily_cap'] / 2 and 1 <= r.get('fresh_hours', 3) <= 6
     rounds = live['rounds']
     workflow = open(os.path.join(REPO, '.github', 'workflows', 'bot.yml'), encoding='utf-8').read()
     job_limit = int(workflow.split('timeout-minutes:')[1].split()[0])
@@ -586,6 +587,43 @@ def old_comments_and_the_daily_cap_are_respected():
     json.dump(s, open(store_path, 'w'))
     e.tick('2026-12-13 21:48')
     assert not posts_of(e.fake, 'replies'), 'daily cap reached'
+    e.close()
+
+
+@test
+def part_of_the_daily_allowance_is_kept_for_the_fresh_video():
+    e = Env(cfg={'replies': {'enabled': True, 'per_run': 4, 'gap_s': [5, 6], 'daily_cap': 20, 'fresh_reserve': 8, 'fresh_hours': 3, 'max_media': 8,
+                             'media_lookback_days': 7, 'comment_max_age_hours': 72, 'follow_cta_ratio': 0.8, 'scan_pages': 6}})
+    e.tick('2026-12-10 19:50')
+    old = e.fake.media[0]
+    for i in range(30):
+        e.fake.add_comment(old, str(i % 12 + 1), 'fan%d' % i, ts('2026-12-11 13:30') + i)
+    s = e.state()
+    s['reply_times'] = [ts('2026-12-11 13:00')] * 10
+    json.dump(s, open(os.path.join(e.dir, '.state', 'state.json'), 'w'))
+    e.tick('2026-12-11 14:00')
+    assert len(posts_of(e.fake, 'replies')) == 2, 'yesterday\'s video may use 12 of the 20: two are left'
+    assert 'yeni videonun ilk saatlerine ayrılı' in e.last and e.next is None, e.last
+    calls = len(e.fake.calls)
+    e.tick('2026-12-11 14:30')
+    assert len(posts_of(e.fake, 'replies')) == 2 and 'kalan 8 yanıt yeni videonun ilk saatlerine ayrılı' in e.last, e.last
+    assert not [c for c in e.fake.calls[calls:] if c[1].endswith('/comments')], 'and its comments are not even read again'
+    e.tick('2026-12-11 19:50')
+    assert len(posts_of(e.fake, 'media_publish')) == 2
+    assert len(posts_of(e.fake, 'replies')) == 2, 'the kept part is not spent on the old video while the new one has no comments yet'
+    fresh = e.fake.media[0]
+    mine = [e.fake.add_comment(fresh, str(i + 1), 'new%d' % i, ts('2026-12-11 20:05') + i) for i in range(11)]
+    e.tick('2026-12-11 20:18'), e.tick('2026-12-11 20:48'), e.tick('2026-12-11 21:18')
+    done = [c[1].split('/')[1] for c in posts_of(e.fake, 'replies')]
+    assert len(done) == 10 and set(done[2:]) <= {c['id'] for c in mine}, 'all eight kept replies go to the new video; the cap of 20 still holds'
+    e.close()
+    e = Env(cfg={'rounds': ROUNDS, 'replies': {'enabled': True, 'per_run': 4, 'gap_s': [5, 6], 'daily_cap': 20, 'fresh_reserve': 8, 'fresh_hours': 3,
+                 'max_media': 8, 'media_lookback_days': 7, 'comment_max_age_hours': 72, 'follow_cta_ratio': 0.8, 'scan_pages': 6}})
+    e.tick('2026-12-10 19:50')                       # with rounds on: a run stops asking for more once only kept-back comments remain
+    for i in range(30):
+        e.fake.add_comment(e.fake.media[0], str(i % 12 + 1), 'fan%d' % i, ts('2026-12-11 13:30') + i)
+    n = e.run_rounds('2026-12-11 14:00')
+    assert len(posts_of(e.fake, 'replies')) == 12 and n == 3, (len(posts_of(e.fake, 'replies')), n)
     e.close()
 
 

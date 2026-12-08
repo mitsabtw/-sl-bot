@@ -25,7 +25,8 @@ Instagram'ın resmi API'siyle çalışır; şifre kullanmaz.
 - **Yorum sabitleyemez.** Instagram'ın API'sinde sabitleme yok. Yorumu yazar; sabitlemek uygulamadan tek dokunuş.
 - **Profil biyografisini değiştiremez.**
 - **Sınırsız hızda yanıt yazmaz.** Instagram'ı kızdırmamak için turda 10, saatte yaklaşık 75, günde en fazla 500 yanıt yazar
-  (`config.json` → `replies` ve `rounds`). Instagram bir yanıtı "çok fazla" diye reddederse 12 saat yanıt yazmaz ve issue açar.
+  (`config.json` → `replies` ve `rounds`). Günlük 500'ün 150'si yeni videonun ilk 3 saatine ayrılıdır; eski videolar kalan 350'yi kullanır.
+  Instagram bir yanıtı "çok fazla" diye reddederse 12 saat yanıt yazmaz ve issue açar.
 - **Kendi kendine uyanamaz.** Onu bir zamanlayıcı uyandırır: GitHub'ın kendi zamanlayıcısı (güvenilir değil, bazen saatlerce
   hiç çalışmıyor) ya da dışarıdan `workflow_dispatch` çağrısı yapan bir servis (cron-job.org gibi).
 
