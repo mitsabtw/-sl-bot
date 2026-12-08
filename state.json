@@ -50,10 +50,6 @@
   }
  },
  "recent_replies": [
-  "Quick eyes? 👁️ We will see Answer comes tomorrow, follow to find out 👀",
-  "Final answer? 👀 The reveal comes tomorrow. Follow so you catch it 👀",
-  "No take-backs 😏 Answer drops tomorrow, follow so you don't miss it 👀",
-  "Quick eyes? 👁️ We will see The reveal comes tomorrow 🤐",
   "That was fast ⚡ Follow for the answer, it drops tomorrow 👀",
   "Guess noted ✍️ Follow and check back, the answer comes tomorrow!",
   "You sound sure 😎 Find out tomorrow 👀",
@@ -169,7 +165,11 @@
   "Guess noted ✍️ Answer drops in 48h, follow so you don't miss it 👀",
   "Ooh, interesting 👀 Answer comes in 48h, follow to find out 👀",
   "No take-backs 😏 The reveal comes in 48h. Follow so you catch it 👀",
-  "Ooh, saving this one 📌 The reveal comes in 48h. Follow so you catch it 👀"
+  "Ooh, saving this one 📌 The reveal comes in 48h. Follow so you catch it 👀",
+  "Guess received 📬 Follow for the answer, it drops in 48h 👀",
+  "Sealed 🔏 Answer comes in 48h, follow to find out 👀",
+  "Guess received 📬 The reveal comes in 48h. Follow so you catch it 👀",
+  "No take-backs 😏 Follow so you see the reveal in 48h!"
  ],
  "replied": {
   "17873025102658248": 1796727495.7749333,
@@ -277,6 +277,7 @@
   "17983021652918161": 1796726824.650732,
   "17983095600145249": 1796725846.8165295,
   "17984000904140268": 1796731405.1884475,
+  "17987873201900670": 1796752649.3943923,
   "17988131477898115": 1796726033.0334513,
   "17988555933104552": 1796737448.5580783,
   "17992041060086654": 1796729507.8879242,
@@ -302,6 +303,7 @@
   "18020346416751205": 1796722264.3368554,
   "18021393020950612": 1796727351.2702303,
   "18021580322910455": 1796737754.1163008,
+  "18021590756987055": 1796752762.1231894,
   "18025568888953611": 1796735039.1885695,
   "18028296437939280": 1796734873.661552,
   "18030139469941020": 1796737857.6076293,
@@ -354,6 +356,7 @@
   "18094926179227511": 1796736799.0894608,
   "18095570564228767": 1796722468.8079042,
   "18095698373695375": 1796737948.464556,
+  "18096079364234226": 1796752728.6661642,
   "18096523310678520": 1796725408.1522772,
   "18096651470201912": 1796662836.6262286,
   "18098375765446913": 1796734941.164253,
@@ -583,6 +586,7 @@
   "18583749976079683": 1796725060.7540991,
   "18607579498071740": 1796733224.631606,
   "18644083879000498": 1796727526.9357314,
+  "18649551256049666": 1796752687.946898,
   "18650775163024152": 1796662984.2257085,
   "18654070288032393": 1796733280.446445,
   "18655044028055795": 1796733380.3965971,
@@ -945,7 +949,11 @@
   1796750672.3420963,
   1796750696.2202427,
   1796750941.6921198,
-  1796751429.8795643
+  1796751429.8795643,
+  1796752649.3943923,
+  1796752687.946898,
+  1796752728.6661642,
+  1796752762.1231894
  ],
  "token": {
   "checked_at": 1796722263.237546,
