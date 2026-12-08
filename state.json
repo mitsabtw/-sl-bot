@@ -50,9 +50,6 @@
   }
  },
  "recent_replies": [
-  "Final answer? 👀 Find out tomorrow 👀",
-  "Final answer? 👀 Follow to see if you were right, the answer drops tomorrow!",
-  "Brave choice 😏 Follow to see if you were right, the answer drops tomorrow!",
   "Final answer? 👀 Follow and check back, the answer comes tomorrow!",
   "Appreciate it 🙏 More coming every day!",
   "Quick eyes? 👁️ We will see Answer comes tomorrow, follow to find out 👀",
@@ -169,7 +166,10 @@
   "Saved your guess 💾 Follow so you see the reveal in 48h!",
   "Quick eyes? 👁️ We will see Follow so you see the reveal in 48h!",
   "Okay okay 👀 Answer comes in 48h, follow to find out 👀",
-  "Brave choice 😏 Follow for the answer, it drops in 48h 👀"
+  "Brave choice 😏 Follow for the answer, it drops in 48h 👀",
+  "Interesting pick 🤔 Follow to see if you were right, the answer drops in 48h!",
+  "Guess noted ✍️ Answer drops in 48h, follow so you don't miss it 👀",
+  "Ooh, interesting 👀 Answer comes in 48h, follow to find out 👀"
  ],
  "replied": {
   "17873025102658248": 1796727495.7749333,
@@ -240,6 +240,7 @@
   "17940441372410174": 1796728077.0507436,
   "17941720011405906": 1796732401.8443513,
   "17941977729414978": 1796730335.685909,
+  "17943023421121556": 1796750696.2202427,
   "17945242344401236": 1796723846.6014683,
   "17945382963145121": 1796722264.3368554,
   "17945853984399776": 1796736113.3346863,
@@ -488,6 +489,7 @@
   "18138389941667223": 1796732264.454877,
   "18138463825739148": 1796734967.638509,
   "18138496147781837": 1796612813.9163456,
+  "18138541915776268": 1796750672.3420963,
   "18138605884747548": 1796736446.4060667,
   "18139088299673095": 1796725025.726399,
   "18139683136680263": 1796722264.3368554,
@@ -500,6 +502,7 @@
   "18141212746659536": 1796732282.182481,
   "18142200652650920": 1796727113.7003205,
   "18142264387732723": 1796734680.5340517,
+  "18143557588628072": 1796750647.2246397,
   "18144256390530759": 1796664412.3448381,
   "18149030035610336": 1796735953.7660599,
   "18149059333590955": 1796734529.7373898,
@@ -938,7 +941,10 @@
   1796750092.5235238,
   1796750133.182246,
   1796750156.6539469,
-  1796750401.8747916
+  1796750401.8747916,
+  1796750647.2246397,
+  1796750672.3420963,
+  1796750696.2202427
  ],
  "token": {
   "checked_at": 1796722263.237546,
