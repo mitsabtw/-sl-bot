@@ -50,7 +50,6 @@
   }
  },
  "recent_replies": [
-  "Guess noted ✍️ The reveal comes tomorrow. Follow so you catch it 👀",
   "Final answer? 👀 Find out tomorrow 👀",
   "Final answer? 👀 Follow to see if you were right, the answer drops tomorrow!",
   "Brave choice 😏 Follow to see if you were right, the answer drops tomorrow!",
@@ -169,7 +168,8 @@
   "Guess noted ✍️ Follow so you see the reveal in 48h!",
   "Saved your guess 💾 Follow so you see the reveal in 48h!",
   "Quick eyes? 👁️ We will see Follow so you see the reveal in 48h!",
-  "Okay okay 👀 Answer comes in 48h, follow to find out 👀"
+  "Okay okay 👀 Answer comes in 48h, follow to find out 👀",
+  "Brave choice 😏 Follow for the answer, it drops in 48h 👀"
  ],
  "replied": {
   "17873025102658248": 1796727495.7749333,
@@ -317,6 +317,7 @@
   "18046631720652014": 1796666978.63722,
   "18048247964829775": 1796723982.2099671,
   "18048962840842375": 1796675135.2682352,
+  "18049265180837934": 1796750401.8747916,
   "18050987171823944": 1796726905.5217748,
   "18061494533600068": 1796624756.507628,
   "18061938338566417": 1796730207.109894,
@@ -936,7 +937,8 @@
   1796750065.6530936,
   1796750092.5235238,
   1796750133.182246,
-  1796750156.6539469
+  1796750156.6539469,
+  1796750401.8747916
  ],
  "token": {
   "checked_at": 1796722263.237546,
