@@ -27,6 +27,7 @@
   "comment_max_age_hours": 72,
   "follow_cta_ratio": 0.8,
   "scan_pages": 6,
+  "survey_pages": 40,
   "pause_hours_on_block": 12
  },
  "rounds": {

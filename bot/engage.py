@@ -1,4 +1,6 @@
 """Everything that happens under a post: our own first comments, the answer after 48 hours, replies to viewers."""
+import os
+
 from . import alerts, textgen, util
 from .api import ApiError
 
@@ -121,29 +123,46 @@ def replies(ctx):
         return now - state['posts'][pid]['posted_at'] <= cfg.get('fresh_hours', 3) * 3600
     recent = sorted(((rec['posted_at'], pid) for pid, rec in state['posts'].items()
                      if rec.get('media_id') and now - rec['posted_at'] <= cfg['media_lookback_days'] * 86400), reverse=True)[:cfg['max_media']]
-    found = []
+    # Normally a round reads only as far as it needs to stay busy. Once per run (its first round) and in a trial run
+    # everything is counted instead, so the log shows how many comments are really waiting and how many were missed.
+    survey = ctx.dry or os.environ.get('BOT_ROUND') == '1'
+    pages = max(cfg.get('scan_pages', 6), cfg.get('survey_pages', 40)) if survey else cfg.get('scan_pages', 6)
+    found, tally = [], {}
     for _, pid in recent:
         rec = state['posts'][pid]
-        if room_old <= 0 and not fresh(pid):
-            continue                                      # nothing may be written there today: no need to read it
+        closed = room_old <= 0 and not fresh(pid)         # nothing may be written there today...
+        if closed and not survey:
+            continue                                      # ...so there is no need to read it
+        count = tally[pid] = {'all': 0, 'waiting': 0, 'missed': 0}
         try:
-            for c in client.comments(rec['media_id'], max_pages=cfg.get('scan_pages', 6)):
-                if len(found) >= budget * 3 and not ctx.dry:
+            for c in client.comments(rec['media_id'], max_pages=pages):
+                if len(found) >= budget * 3 and not survey:
                     break                                 # plenty for this run; the rest waits for the next one
                 cid = str(c.get('id') or '')
-                if not cid or cid in state['replied'] or c.get('parent_id') or c.get('hidden') or client.mine(c):
+                if not cid or c.get('parent_id') or c.get('hidden') or client.mine(c):
+                    continue
+                count['all'] += 1
+                if cid in state['replied']:
                     continue
                 ts = util.parse_ts(c.get('timestamp'))
-                if ts and now - ts > cfg['comment_max_age_hours'] * 3600:
+                old = bool(ts) and now - ts > cfg['comment_max_age_hours'] * 3600
+                if old and not survey:
                     continue
                 if any(client.mine(r) for r in ((c.get('replies') or {}).get('data') or [])):
-                    state['replied'][cid] = now          # already answered, by hand or by an earlier run
+                    if not old:
+                        state['replied'][cid] = now      # already answered, by hand or by an earlier run
                     continue
                 kind = textgen.classify(c.get('text') or '')
                 if not kind:
-                    state['replied'][cid] = now          # spam, insults, things we do not understand: left alone
+                    if not old:
+                        state['replied'][cid] = now      # spam, insults, things we do not understand: left alone
                     continue
-                found.append((ts or now, cid, pid, kind))
+                if old:
+                    count['missed'] += 1                  # deserved a reply and never got one: too late now
+                    continue
+                count['waiting'] += 1
+                if not closed:
+                    found.append((ts or now, cid, pid, kind))
         except ApiError as e:
             if e.auth:
                 raise
@@ -151,14 +170,26 @@ def replies(ctx):
             if e.rate:
                 break
     found.sort(reverse=True)
+    waiting = sum(n['waiting'] for n in tally.values())
+    if survey:
+        for _, pid in recent:
+            n = tally.get(pid)
+            if n and n['all']:
+                util.log('sayım %s (%s): %d yorum, %d yanıt bekliyor, %d süresi geçtiği için yanıtsız'
+                         % (pid, (ctx.posts.get(pid) or {}).get('title') or '?', n['all'], n['waiting'], n['missed']))
+        state['survey'] = {'at': now, 'counts': tally}
     if found and ctx.dry:
         kinds = {}
         for item in found:
             kinds[item[3][0]] = kinds.get(item[3][0], 0) + 1
         util.log('yanıt bekleyen yorum: %d (%s); bir çalışmada en çok %d tanesi yanıtlanır' % (len(found), ', '.join('%s %d' % kv for kv in sorted(kinds.items())), budget))
         budget = min(budget, 5)                            # a few examples are enough in the log
+    elif survey and waiting and not ctx.dry:
+        util.log('yanıt bekleyen yorum: %d' % waiting)
     elif found:
         util.log('yanıt bekleyen yorum: %s%d' % ('en az ' if len(found) >= budget * 3 else '', len(found)))
+    if survey and waiting > len(found):
+        util.log('bunların %d tanesi eski videoların bugünkü yanıt payı dolduğu için bekliyor' % (waiting - len(found)))
     answers = None
     sent = seen = kept_back = 0
     halted = False
@@ -222,5 +253,7 @@ def replies(ctx):
         util.log('%d yoruma yanıt verildi' % sent)
     elif not found and room_old > 0:
         util.log('yanıt bekleyen yeni yorum yok')
-    if kept_back or room_old <= 0:
+    if cfg.get('fresh_reserve', 0) and (kept_back or room_old - sent <= 0):   # say why the run stops here
         util.log('eski videoların bugünkü yanıt payı doldu; kalan %d yanıt yeni videonun ilk saatlerine ayrılı' % (room - sent))
+    elif room - sent <= 0:
+        util.log('bugünkü yanıt sınırı doldu')

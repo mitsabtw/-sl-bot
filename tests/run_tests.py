@@ -62,14 +62,18 @@ class Env:
         self.hosts = 'a=%s/files/a' % self.fake.url
         self.out = ''
 
-    def tick(self, when, mode='tick', started=None):
-        """One round. `started` is when the run this round belongs to began (default: now).
+    def tick(self, when, mode='tick', started=None, round=None):
+        """One round. `started` is when the run this round belongs to began (default: now); `round` is its number
+        within that run as tools/run.sh counts it (1 = the round that counts everything; default: not told).
         Afterwards self.next holds what the bot asked the runner script for: '240', '90 retry' or None."""
         when = ts(when) if isinstance(when, str) else when
         started = when if started is None else (ts(started) if isinstance(started, str) else started)
         ask = os.path.join(self.dir, 'next')
         if os.path.exists(ask):
             os.remove(ask)
+        os.environ.pop('BOT_ROUND', None)
+        if round is not None:
+            os.environ['BOT_ROUND'] = str(round)
         os.environ.update({'BOT_ROOT': self.dir, 'BOT_STATE': os.path.join(self.dir, '.state'), 'BOT_NOW': str(when),
                            'BOT_NEXT_FILE': ask, 'BOT_RUN_STARTED': str(started),
                            'BOT_API_BASE': self.fake.url, 'BOT_MEDIA_BASE': self.hosts, 'IG_TOKEN': self.token, 'BOT_KEY': self.key, 'BOT_SEED': '7',
@@ -587,6 +591,47 @@ def old_comments_and_the_daily_cap_are_respected():
     json.dump(s, open(store_path, 'w'))
     e.tick('2026-12-13 21:48')
     assert not posts_of(e.fake, 'replies'), 'daily cap reached'
+    e.close()
+
+
+@test
+def the_first_round_of_a_run_counts_what_waits_and_what_was_missed():
+    replies = {'enabled': True, 'per_run': 4, 'gap_s': [5, 6], 'daily_cap': 20, 'fresh_reserve': 8, 'fresh_hours': 3, 'max_media': 8,
+               'media_lookback_days': 7, 'comment_max_age_hours': 72, 'follow_cta_ratio': 0.8, 'scan_pages': 2, 'survey_pages': 40}
+    e = Env(cfg={'replies': replies})
+    e.tick('2026-12-10 19:50')
+    media = e.fake.media[0]
+    for i in range(5):                                # nobody wakes the bot for days: these five get too old to answer
+        e.fake.add_comment(media, str(i + 1), 'early%d' % i, ts('2026-12-10 21:00') + i)
+    e.fake.add_comment(media, 'check my page www.spam.com', 'spammer', ts('2026-12-10 21:05'))
+    made = [e.fake.add_comment(media, str(i % 12 + 1), 'fan%d' % i, ts('2026-12-14 13:00') + i) for i in range(130)]
+    e.tick('2026-12-14 14:00', round=1)
+    assert 'sayım p37 (Track the Sultan): 136 yorum, 130 yanıt bekliyor, 5 süresi geçtiği için yanıtsız' in e.last, e.last
+    assert 'yanıt bekleyen yorum: 130' in e.last and 'en az' not in e.last
+    assert e.state()['survey']['counts'] == {'p37': {'all': 136, 'waiting': 130, 'missed': 5}}
+    done = [c[1].split('/')[1] for c in posts_of(e.fake, 'replies')]
+    assert done == [c['id'] for c in made[:-5:-1]], 'counting changes nothing about who is answered: the four newest'
+    calls = len(e.fake.calls)
+    e.tick('2026-12-14 14:10', round=2)               # a later round of the same run reads only what it needs
+    assert 'sayım' not in e.last and 'yanıt bekleyen yorum: en az 12' in e.last, e.last
+    assert len([c for c in e.fake.calls[calls:] if c[1].endswith('/comments')]) == 1
+    assert len(posts_of(e.fake, 'replies')) == 8
+    s = e.state()
+    s['reply_times'] = s['reply_times'] + [ts('2026-12-14 14:05')] * 6      # the older videos' share of the day is now used up
+    json.dump(s, open(os.path.join(e.dir, '.state', 'state.json'), 'w'))
+    calls = len(e.fake.calls)
+    e.tick('2026-12-14 15:00', round=1)               # the next run still counts, but writes nothing
+    assert 'sayım p37 (Track the Sultan): 136 yorum, 122 yanıt bekliyor, 5 süresi geçtiği için yanıtsız' in e.last, e.last
+    assert 'yanıt bekleyen yorum: 122' in e.last and 'bunların 122 tanesi eski videoların bugünkü yanıt payı dolduğu için bekliyor' in e.last
+    assert len(posts_of(e.fake, 'replies')) == 8 and e.next is None
+    assert len([c for c in e.fake.calls[calls:] if c[1].endswith('/comments')]) == 3, 'all 136 comments were read, fifty at a time'
+    calls = len(e.fake.calls)
+    e.tick('2026-12-14 15:10', round=2)
+    assert not [c for c in e.fake.calls[calls:] if c[1].endswith('/comments')] and 'sayım' not in e.last
+    e.tick('2026-12-14 15:20', 'dry')                 # a trial run counts too, and never records it
+    assert 'sayım p37 (Track the Sultan): 136 yorum, 122 yanıt bekliyor' in e.last and e.state()['survey']['at'] == ts('2026-12-14 15:00')
+    for secret in (IG_TOKEN, KEY) + tuple(e.reveal.values()):
+        assert secret not in e.out
     e.close()
 
 
