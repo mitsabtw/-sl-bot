@@ -210,6 +210,11 @@ class Client:
     def media(self, media_id):
         return self.call('GET', '/' + media_id, {'fields': 'id,permalink,timestamp'})
 
+    def media_counts(self, media_id):
+        """Instagram's own totals for a post. Its comment total includes the replies, ours too."""
+        d = self.call('GET', '/' + media_id, {'fields': 'comments_count,like_count'})
+        return {'comments': d.get('comments_count'), 'likes': d.get('like_count')}
+
     def recent_media(self, limit=25):
         return self._user('GET', 'media', {'fields': 'id,caption,timestamp,permalink', 'limit': limit}).get('data') or []
 

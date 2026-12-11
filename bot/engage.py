@@ -127,20 +127,29 @@ def replies(ctx):
     # everything is counted instead, so the log shows how many comments are really waiting and how many were missed.
     survey = ctx.dry or os.environ.get('BOT_ROUND') == '1'
     pages = max(cfg.get('scan_pages', 6), cfg.get('survey_pages', 40)) if survey else cfg.get('scan_pages', 6)
-    found, tally = [], {}
+    found, tally, met = [], {}, set()
     for _, pid in recent:
         rec = state['posts'][pid]
         closed = room_old <= 0 and not fresh(pid)         # nothing may be written there today...
         if closed and not survey:
             continue                                      # ...so there is no need to read it
         count = tally[pid] = {'all': 0, 'waiting': 0, 'missed': 0}
+        if survey:
+            try:
+                total = client.media_counts(rec['media_id']).get('comments')
+                if isinstance(total, int):
+                    count['total'] = total                # Instagram's own figure, replies included
+            except ApiError as e:
+                if e.auth:
+                    raise                                 # anything else: the count simply goes without this figure
         try:
             for c in client.comments(rec['media_id'], max_pages=pages):
                 if len(found) >= budget * 3 and not survey:
                     break                                 # plenty for this run; the rest waits for the next one
                 cid = str(c.get('id') or '')
-                if not cid or c.get('parent_id') or c.get('hidden') or client.mine(c):
+                if not cid or cid in met or c.get('parent_id') or c.get('hidden') or client.mine(c):
                     continue
+                met.add(cid)                              # a list that grows while it is read can show a comment twice
                 count['all'] += 1
                 if cid in state['replied']:
                     continue
@@ -174,9 +183,10 @@ def replies(ctx):
     if survey:
         for _, pid in recent:
             n = tally.get(pid)
-            if n and n['all']:
-                util.log('sayım %s (%s): %d yorum, %d yanıt bekliyor, %d süresi geçtiği için yanıtsız'
-                         % (pid, (ctx.posts.get(pid) or {}).get('title') or '?', n['all'], n['waiting'], n['missed']))
+            if n and (n['all'] or n.get('total')):
+                util.log('sayım %s (%s): %d yorum%s, %d yanıt bekliyor, %d süresi geçtiği için yanıtsız'
+                         % (pid, (ctx.posts.get(pid) or {}).get('title') or '?', n['all'],
+                            ' okundu (Instagram toplamı %d, yanıtlar dahil)' % n['total'] if 'total' in n else '', n['waiting'], n['missed']))
         state['survey'] = {'at': now, 'counts': tally}
     if found and ctx.dry:
         kinds = {}
@@ -197,6 +207,8 @@ def replies(ctx):
         if sent >= budget:
             break
         seen += 1
+        if cid in state['replied']:
+            continue                                      # never two replies to one comment, whatever the list said
         if sent >= room_old and not fresh(pid):
             kept_back += 1                                # stays waiting: tomorrow, or when today's older replies age out
             continue

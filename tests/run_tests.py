@@ -606,9 +606,9 @@ def the_first_round_of_a_run_counts_what_waits_and_what_was_missed():
     e.fake.add_comment(media, 'check my page www.spam.com', 'spammer', ts('2026-12-10 21:05'))
     made = [e.fake.add_comment(media, str(i % 12 + 1), 'fan%d' % i, ts('2026-12-14 13:00') + i) for i in range(130)]
     e.tick('2026-12-14 14:00', round=1)
-    assert 'sayım p37 (Track the Sultan): 136 yorum, 130 yanıt bekliyor, 5 süresi geçtiği için yanıtsız' in e.last, e.last
+    assert 'sayım p37 (Track the Sultan): 136 yorum okundu (Instagram toplamı 140, yanıtlar dahil), 130 yanıt bekliyor, 5 süresi geçtiği için yanıtsız' in e.last, e.last
     assert 'yanıt bekleyen yorum: 130' in e.last and 'en az' not in e.last
-    assert e.state()['survey']['counts'] == {'p37': {'all': 136, 'waiting': 130, 'missed': 5}}
+    assert e.state()['survey']['counts'] == {'p37': {'all': 136, 'waiting': 130, 'missed': 5, 'total': 140}}, 'the four extra are the bot\'s own comments'
     done = [c[1].split('/')[1] for c in posts_of(e.fake, 'replies')]
     assert done == [c['id'] for c in made[:-5:-1]], 'counting changes nothing about who is answered: the four newest'
     calls = len(e.fake.calls)
@@ -620,18 +620,39 @@ def the_first_round_of_a_run_counts_what_waits_and_what_was_missed():
     s['reply_times'] = s['reply_times'] + [ts('2026-12-14 14:05')] * 6      # the older videos' share of the day is now used up
     json.dump(s, open(os.path.join(e.dir, '.state', 'state.json'), 'w'))
     calls = len(e.fake.calls)
+    e.fake.no_counts = True                           # Instagram refusing its own total must not disturb anything
     e.tick('2026-12-14 15:00', round=1)               # the next run still counts, but writes nothing
     assert 'sayım p37 (Track the Sultan): 136 yorum, 122 yanıt bekliyor, 5 süresi geçtiği için yanıtsız' in e.last, e.last
     assert 'yanıt bekleyen yorum: 122' in e.last and 'bunların 122 tanesi eski videoların bugünkü yanıt payı dolduğu için bekliyor' in e.last
     assert len(posts_of(e.fake, 'replies')) == 8 and e.next is None
     assert len([c for c in e.fake.calls[calls:] if c[1].endswith('/comments')]) == 3, 'all 136 comments were read, fifty at a time'
+    e.fake.no_counts = False
     calls = len(e.fake.calls)
     e.tick('2026-12-14 15:10', round=2)
     assert not [c for c in e.fake.calls[calls:] if c[1].endswith('/comments')] and 'sayım' not in e.last
     e.tick('2026-12-14 15:20', 'dry')                 # a trial run counts too, and never records it
-    assert 'sayım p37 (Track the Sultan): 136 yorum, 122 yanıt bekliyor' in e.last and e.state()['survey']['at'] == ts('2026-12-14 15:00')
+    assert 'sayım p37 (Track the Sultan): 136 yorum okundu (Instagram toplamı 148, yanıtlar dahil), 122 yanıt bekliyor' in e.last, e.last
+    assert e.state()['survey']['at'] == ts('2026-12-14 15:00')
     for secret in (IG_TOKEN, KEY) + tuple(e.reveal.values()):
         assert secret not in e.out
+    e.close()
+
+
+@test
+def a_comment_listed_twice_is_counted_and_answered_once():
+    replies = {'enabled': True, 'per_run': 20, 'gap_s': [5, 6], 'daily_cap': 500, 'max_media': 8, 'media_lookback_days': 7,
+               'comment_max_age_hours': 72, 'follow_cta_ratio': 0.8, 'scan_pages': 6, 'survey_pages': 40}
+    e = Env(cfg={'replies': replies})
+    e.tick('2026-12-10 19:50')
+    media = e.fake.media[0]
+    made = [e.fake.add_comment(media, str(i % 12 + 1), 'fan%d' % i, ts('2026-12-10 21:00') + i) for i in range(120)]
+    e.fake.page_overlap = 20                          # as if comments kept arriving while the list was being read
+    e.tick('2026-12-10 21:30', round=1)
+    assert 'sayım p37 (Track the Sultan): 120 yorum okundu' in e.last and 'yanıt bekleyen yorum: 120' in e.last, e.last
+    e.tick('2026-12-10 21:40', round=2), e.tick('2026-12-10 21:50', round=3)
+    done = [c[1].split('/')[1] for c in posts_of(e.fake, 'replies')]
+    assert len(done) == 60 and len(set(done)) == 60, 'sixty replies, to sixty different comments'
+    assert all(len(c['replies']) <= 1 for c in made)
     e.close()
 
 

@@ -28,6 +28,8 @@ class Fake:
         self.scopes = ['instagram_basic', 'instagram_content_publish', 'instagram_manage_comments', 'instagram_manage_messages']
         self.reply_fail = None              # (http status, code) for POST replies
         self.usage = None                   # percent of the call allowance reported in the answer headers
+        self.no_counts = False              # asking a post for its totals is refused
+        self.page_overlap = 0               # each page of comments repeats this many from the page before
         self.broken = False                 # every API call answers "temporarily unavailable"
         fake = self
 
@@ -185,6 +187,10 @@ class Fake:
             return 200, {'status_code': 'FINISHED' if c['polls'] >= self.ready_after else 'IN_PROGRESS', 'id': seg[0]}, None
         if len(seg) == 1 and self.find_media(seg[0]):
             m = self.find_media(seg[0])
+            if 'comments_count' in (p.get('fields') or ''):
+                if self.no_counts:
+                    return self.err(400, 100, 'Tried accessing nonexisting field (comments_count)')
+                return 200, {'id': m['id'], 'comments_count': len(m['comments']) + sum(len(c['replies']) for c in m['comments']), 'like_count': 7}, None
             return 200, {'id': m['id'], 'permalink': m['permalink'], 'timestamp': iso(m['timestamp'])}, None
         if len(seg) == 2 and seg[1] == 'comments' and self.find_media(seg[0]):
             m = self.find_media(seg[0])
@@ -197,7 +203,7 @@ class Fake:
             page = m['comments'][start:start + limit]
             out = {'data': [self.comment_json(c) for c in page]}
             if page:
-                out['paging'] = {'cursors': {'before': str(start), 'after': str(start + limit)}}
+                out['paging'] = {'cursors': {'before': str(start), 'after': str(start + limit - (self.page_overlap if len(page) == limit else 0))}}
                 if start + limit < len(m['comments']):
                     out['paging']['next'] = 'https://example.invalid/next'
             return 200, out, None
