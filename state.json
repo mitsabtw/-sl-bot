@@ -116,8 +116,6 @@
   }
  },
  "recent_replies": [
-  "Guess received 📬 Follow for the answer, it drops in 48h 👀",
-  "Quick eyes? 👁️ We will see Answer comes in 48h, follow to find out 👀",
   "Love the confidence 😎 We'll see in 48h!",
   "Love the confidence 😎 Follow to see if you were right, the answer drops tomorrow!",
   "Your guess is in ✅ The reveal comes in 48h 🤐",
@@ -235,7 +233,9 @@
   "Brave choice 😏 The answer lands in 48h. Follow to see it!",
   "Locked in 🔒 The reveal comes in 48h 🤐",
   "Final answer? 👀 Answer comes in 48h, follow to find out 👀",
-  "Bold guess 👀 The answer lands in 48h. Follow to see it!"
+  "Bold guess 👀 The answer lands in 48h. Follow to see it!",
+  "Saved your guess 💾 Follow to see if you were right, the answer drops tomorrow!",
+  "Alright, locked 🔒 Answer comes tomorrow, follow to find out 👀"
  ],
  "replied": {
   "17867311632697072": 1796927741.529325,
@@ -624,6 +624,7 @@
   "17975457129252083": 1796848247.095363,
   "17975562228191127": 1797076353.7853508,
   "17975929470190850": 1797008433.1609843,
+  "17976442947007532": 1797095264.803363,
   "17977989609188393": 1796733151.8321555,
   "17978361402172228": 1796935383.9429357,
   "17978990259154500": 1796839946.460734,
@@ -1649,6 +1650,7 @@
   "18140027494673317": 1796925207.990915,
   "18140041231730885": 1797012006.276733,
   "18140082376661592": 1796928124.7051163,
+  "18140107597676201": 1797095223.212102,
   "18140155999676027": 1796734107.6916194,
   "18140317903736167": 1796750156.6539469,
   "18140445136635665": 1797076353.7853508,
@@ -2161,9 +2163,6 @@
  },
  "reply_pause_until": 0,
  "reply_times": [
-  1797008778.4818165,
-  1797008807.91758,
-  1797008833.6449883,
   1797009084.1048472,
   1797009115.4606428,
   1797009149.5562763,
@@ -2510,7 +2509,9 @@
   1797032373.1959474,
   1797032411.7045724,
   1797032446.6297202,
-  1797032464.3707032
+  1797032464.3707032,
+  1797095223.212102,
+  1797095264.803363
  ],
  "survey": {
   "at": 1797094831.9233534,
@@ -2560,7 +2561,7 @@
   }
  },
  "token": {
-  "checked_at": 1797008771.1703708,
+  "checked_at": 1797095215.792273,
   "first_seen": 1796612810.762673
  },
  "version": 1
