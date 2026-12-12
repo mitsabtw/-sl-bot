@@ -657,6 +657,29 @@ def a_comment_listed_twice_is_counted_and_answered_once():
 
 
 @test
+def the_new_video_is_answered_before_newer_comments_on_older_ones():
+    replies = {'enabled': True, 'per_run': 4, 'gap_s': [5, 6], 'daily_cap': 500, 'fresh_reserve': 150, 'fresh_hours': 3, 'max_media': 8,
+               'media_lookback_days': 7, 'comment_max_age_hours': 72, 'follow_cta_ratio': 0.8, 'scan_pages': 6, 'survey_pages': 12}
+    e = Env(cfg={'replies': replies})
+    e.tick('2026-12-10 19:50')
+    e.tick('2026-12-11 19:50')                        # the second video goes out; yesterday's is still very busy
+    new, old = e.fake.media[0], e.fake.media[1]
+    mine = [e.fake.add_comment(new, str(i + 1), 'early%d' % i, ts('2026-12-11 20:02') + i) for i in range(3)]
+    theirs = [e.fake.add_comment(old, str(i % 12 + 1), 'fan%d' % i, ts('2026-12-11 20:09') + i) for i in range(20)]
+    for first in (1, None):                           # in the round that counts everything and in an ordinary one
+        e.tick('2026-12-11 20:10' if first else '2026-12-11 20:20', round=first)
+    done = [c[1].split('/')[1] for c in posts_of(e.fake, 'replies')]
+    assert done[:3] == [c['id'] for c in reversed(mine)], 'the three under the new video come first, although the others are newer'
+    assert done[3:] == [c['id'] for c in theirs[:-6:-1]], 'then the older video, newest first'
+    late = e.fake.add_comment(new, '9', 'late', ts('2026-12-11 23:30'))
+    newer = e.fake.add_comment(old, '4', 'newest', ts('2026-12-11 23:40'))
+    e.tick('2026-12-11 23:45')                        # three hours on, the new video is one of the others: plain newest first
+    done = [c[1].split('/')[1] for c in posts_of(e.fake, 'replies')]
+    assert done[8:10] == [newer['id'], late['id']], done[8:]
+    e.close()
+
+
+@test
 def part_of_the_daily_allowance_is_kept_for_the_fresh_video():
     e = Env(cfg={'replies': {'enabled': True, 'per_run': 4, 'gap_s': [5, 6], 'daily_cap': 20, 'fresh_reserve': 8, 'fresh_hours': 3, 'max_media': 8,
                              'media_lookback_days': 7, 'comment_max_age_hours': 72, 'follow_cta_ratio': 0.8, 'scan_pages': 6}})

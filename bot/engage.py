@@ -178,7 +178,8 @@ def replies(ctx):
             util.log('%s: yorumlar okunamadı:' % pid, e)
             if e.rate:
                 break
-    found.sort(reverse=True)
+    # the new video's commenters first (they are still around), then whoever wrote most recently
+    found.sort(key=lambda item: (fresh(item[2]), item[0], item[1]), reverse=True)
     waiting = sum(n['waiting'] for n in tally.values())
     if survey:
         for _, pid in recent:
