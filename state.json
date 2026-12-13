@@ -132,9 +132,6 @@
   }
  },
  "recent_replies": [
-  "Guess received 📬 Answer drops in 48h, follow so you don't miss it 👀",
-  "Interesting pick 🤔 Answer comes in 48h, follow to find out 👀",
-  "Final answer? 👀 We'll find out in 48h. Follow so you don't miss it!",
   "Love the confidence 😎 Follow so you see the reveal tomorrow!",
   "Final answer? 👀 Answer drops tomorrow, follow so you don't miss it 👀",
   "Guess noted ✍️ The reveal comes tomorrow 🤐",
@@ -251,7 +248,10 @@
   "Final answer? 👀 Find out tomorrow 👀",
   "Ooh, interesting 👀 Answer drops tomorrow, follow so you don't miss it 👀",
   "Alright, locked 🔒 Answer drops tomorrow, follow so you don't miss it 👀",
-  "Sealed 🔏 Follow so you see the reveal tomorrow!"
+  "Sealed 🔏 Follow so you see the reveal tomorrow!",
+  "Guess noted ✍️ Follow so you see the reveal in 48h!",
+  "Guess received 📬 Follow for the answer, it drops in 48h 👀",
+  "Hmm, we'll see 🤫 The reveal comes in 48h. Follow so you catch it 👀"
  ],
  "replied": {
   "17867311632697072": 1796927741.529325,
@@ -1475,6 +1475,7 @@
   "18105987050542865": 1796841114.6521578,
   "18106092944424131": 1796936155.75192,
   "18106121420455015": 1797019011.7389286,
+  "18106246184435141": 1797192833.3195436,
   "18106301492531917": 1796737404.8965893,
   "18106326746440715": 1797011423.4248276,
   "18106443011387828": 1796846573.318041,
@@ -2207,6 +2208,7 @@
   "18141773348494157": 1796926334.3843224,
   "18141820810654821": 1796756533.7874794,
   "18141825862676559": 1796851107.6660507,
+  "18141830563700724": 1797192893.102759,
   "18141996487630688": 1796841370.9241867,
   "18142008307639971": 1797008433.1609843,
   "18142009114732889": 1797187073.313951,
@@ -2317,6 +2319,7 @@
   "18154398580522878": 1796724736.8660812,
   "18154484866632068": 1797101313.6811955,
   "18154568167524553": 1796848283.7191367,
+  "18154787314563193": 1797192862.1020808,
   "18155151820560394": 1797008433.1609843,
   "18155880016555793": 1796937318.7415786,
   "18155901874475396": 1796847429.8590262,
@@ -3216,7 +3219,10 @@
   1797192492.484638,
   1797192518.6759422,
   1797192544.501102,
-  1797192583.138759
+  1797192583.138759,
+  1797192833.3195436,
+  1797192862.1020808,
+  1797192893.102759
  ],
  "survey": {
   "at": 1797190858.7060688,
