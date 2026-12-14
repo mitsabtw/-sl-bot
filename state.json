@@ -148,9 +148,6 @@
   }
  },
  "recent_replies": [
-  "That was fast ⚡ Follow for the answer, it drops tomorrow 👀",
-  "Locked in! 🔐 Follow and check back, the answer comes tomorrow!",
-  "Okay, I see you 👀 Answer comes tomorrow!",
   "Sealed 🔏 The reveal comes tomorrow. Follow so you catch it 👀",
   "Ooh, interesting 👀 Follow so you see the reveal tomorrow!",
   "Locked in! 🔐 Answer drops tomorrow, follow so you don't miss it 👀",
@@ -267,7 +264,10 @@
   "Guess noted ✍️ Follow and check back, the answer comes in 48h!",
   "That was fast ⚡ We'll find out in 48h. Follow so you don't miss it!",
   "Quick eyes? 👁️ We will see We'll see in 48h!",
-  "That was fast ⚡ Answer drops in 48h, follow so you don't miss it 👀"
+  "That was fast ⚡ Answer drops in 48h, follow so you don't miss it 👀",
+  "Noted 📝 The answer lands tomorrow. Follow to see it!",
+  "Final answer? 👀 Follow to see if you were right, the answer drops tomorrow!",
+  "Confident! 😎 Answer comes tomorrow, follow to find out 👀"
  ],
  "replied": {
   "17867311632697072": 1796927741.529325,
@@ -936,6 +936,7 @@
   "17996656247864760": 1797098714.8212202,
   "17996722332113166": 1796937667.5806246,
   "17997242082061589": 1797008433.1609843,
+  "17997458382076813": 1797269055.4982493,
   "17998090047066977": 1796675164.43693,
   "17998136946101368": 1796838987.7401695,
   "17998381833061986": 1796758764.486389,
@@ -950,6 +951,7 @@
   "17998988625026808": 1797094831.9233534,
   "17999021523099329": 1797015703.4901624,
   "17999027337025016": 1797238150.5594037,
+  "17999377308068471": 1797269036.770779,
   "17999450673061919": 1797030144.1458087,
   "17999518176099647": 1796923821.7519536,
   "17999527010843137": 1796838582.5243473,
@@ -2457,6 +2459,7 @@
   "18150992425589893": 1797104832.860733,
   "18151011841601087": 1797098988.6543455,
   "18151060504578244": 1797011495.684556,
+  "18151094194582619": 1797268999.207144,
   "18151131439594292": 1797009084.1048472,
   "18151635310580043": 1797184447.0395203,
   "18152044354702240": 1796926312.6914752,
@@ -3056,9 +3059,6 @@
  },
  "reply_pause_until": 0,
  "reply_times": [
-  1797182350.3060079,
-  1797182374.329246,
-  1797182410.7585986,
   1797182660.5950975,
   1797182684.8741875,
   1797182706.4827223,
@@ -3405,7 +3405,10 @@
   1797268437.303564,
   1797268478.2370043,
   1797268498.9339502,
-  1797268749.2021987
+  1797268749.2021987,
+  1797268999.207144,
+  1797269036.770779,
+  1797269055.4982493
  ],
  "survey": {
   "at": 1797267635.79139,
