@@ -148,7 +148,6 @@
   }
  },
  "recent_replies": [
-  "Noted 📝 Answer comes tomorrow, follow to find out 👀",
   "Ooh, interesting 👀 We'll find out tomorrow. Follow so you don't miss it!",
   "Your guess is in ✅ Follow to see if you were right, the answer drops tomorrow!",
   "Okay okay 👀 Answer drops tomorrow 👀",
@@ -267,7 +266,8 @@
   "Ooh, saving this one 📌 Follow and check back, the answer comes tomorrow!",
   "Guess received 📬 Answer comes tomorrow, follow to find out 👀",
   "In the books 📖 Follow so you see the reveal tomorrow!",
-  "Writing that down 📝 Follow to see if you were right, the answer drops tomorrow!"
+  "Writing that down 📝 Follow to see if you were right, the answer drops tomorrow!",
+  "Final answer? 👀 The reveal comes in 48h. Follow so you catch it 👀"
  ],
  "replied": {
   "17867311632697072": 1796927741.529325,
@@ -2299,6 +2299,7 @@
   "18139553083584878": 1797008433.1609843,
   "18139596409662624": 1796925750.851521,
   "18139634569674683": 1797011166.4017324,
+  "18139646581662916": 1797267942.246443,
   "18139683136680263": 1796722264.3368554,
   "18139788935307070": 1797189889.850739,
   "18139836040640900": 1796675030.856394,
@@ -3400,7 +3401,8 @@
   1797244193.088179,
   1797244220.923092,
   1797244258.1326768,
-  1797244286.4883192
+  1797244286.4883192,
+  1797267942.246443
  ],
  "survey": {
   "at": 1797267635.79139,
