@@ -133,10 +133,6 @@
   }
  },
  "recent_replies": [
-  "Okay okay 👀 The answer lands tomorrow. Follow to see it!",
-  "Confident! 😎 Follow for the answer, it drops tomorrow 👀",
-  "Locked in 🔒 The reveal comes tomorrow. Follow so you catch it 👀",
-  "Final answer? 👀 The reveal comes tomorrow. Follow so you catch it 👀",
   "Noted 📝 Answer comes tomorrow, follow to find out 👀",
   "Ooh, interesting 👀 We'll find out tomorrow. Follow so you don't miss it!",
   "Your guess is in ✅ Follow to see if you were right, the answer drops tomorrow!",
@@ -252,7 +248,11 @@
   "In the books 📖 Follow for the answer, it drops tomorrow 👀",
   "Love the confidence 😎 The reveal comes tomorrow 🤐",
   "Hmm 🤔 could be! Check back tomorrow 👀",
-  "In the books 📖 Follow and check back, the answer comes tomorrow!"
+  "In the books 📖 Follow and check back, the answer comes tomorrow!",
+  "Ooh, saving this one 📌 Follow and check back, the answer comes tomorrow!",
+  "Guess received 📬 Answer comes tomorrow, follow to find out 👀",
+  "In the books 📖 Follow so you see the reveal tomorrow!",
+  "Writing that down 📝 Follow to see if you were right, the answer drops tomorrow!"
  ],
  "replied": {
   "17867311632697072": 1796927741.529325,
@@ -1052,6 +1052,7 @@
   "18021580322910455": 1796737754.1163008,
   "18021590756987055": 1796752762.1231894,
   "18021646553776237": 1797238009.7820022,
+  "18021735590745473": 1797244220.923092,
   "18022117430986163": 1796931739.0733829,
   "18022457096745257": 1797076353.7853508,
   "18022473803953864": 1797186381.6361759,
@@ -1640,6 +1641,7 @@
   "18111629816257831": 1797243894.6392794,
   "18111637004628027": 1797013093.4168677,
   "18111684464567684": 1797190247.9769151,
+  "18111840734195535": 1797244258.1326768,
   "18111921284328402": 1797105315.7938366,
   "18111986588619219": 1796840997.8514569,
   "18112038686209594": 1797103683.0694091,
@@ -1757,6 +1759,7 @@
   "18116685007881712": 1796728809.4917214,
   "18116770085624793": 1797019095.114727,
   "18116780318240455": 1797187968.4322329,
+  "18116810534176486": 1797244286.4883192,
   "18116818832130451": 1797140282.752064,
   "18116833124074226": 1797032020.939995,
   "18116837770891736": 1797026550.9153066,
@@ -2573,6 +2576,7 @@
   "18184794523440089": 1797030112.3694518,
   "18185044984443004": 1796724250.2918587,
   "18185148313447606": 1796932330.0639236,
+  "18185353078434772": 1797244193.088179,
   "18185383645438060": 1797104094.5104418,
   "18185752228430103": 1797011250.1483686,
   "18185774053441466": 1797076353.7853508,
@@ -3374,7 +3378,11 @@
   1797243933.240763,
   1797243955.7370827,
   1797243974.429526,
-  1797244010.2488115
+  1797244010.2488115,
+  1797244193.088179,
+  1797244220.923092,
+  1797244258.1326768,
+  1797244286.4883192
  ],
  "survey": {
   "at": 1797238009.7820022,
