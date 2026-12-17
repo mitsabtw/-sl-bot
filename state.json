@@ -194,8 +194,6 @@
   }
  },
  "recent_replies": [
-  "Love the confidence 😎 Follow so you see the reveal in 48h!",
-  "Interesting pick 🤔 Answer comes in 48h, follow to find out 👀",
   "Tough one! It was #8 👀 Follow and get the next one!",
   "Tough one! It was #7 👀 Follow for a rematch tomorrow",
   "Love the confidence 😎 Answer drops in 48h, follow so you don't miss it 👀",
@@ -313,7 +311,9 @@
   "Okay okay 👀 Answer comes in 48h, follow to find out 👀",
   "Love the confidence 😎 Answer comes in 48h!",
   "Okay okay 👀 Follow for the answer, it drops in 48h 👀",
-  "Hmm 🤔 could be! Follow to see if you were right, the answer drops in 48h!"
+  "Hmm 🤔 could be! Follow to see if you were right, the answer drops in 48h!",
+  "Hmm, we'll see 🤫 Answer drops in 48h, follow so you don't miss it 👀",
+  "Final answer? 👀 Follow and check back, the answer comes in 48h!"
  ],
  "replied": {
   "17867311632697072": 1796927741.529325,
@@ -346,6 +346,7 @@
   "17876788386639968": 1796735458.0507123,
   "17877218853601538": 1796851511.7377806,
   "17877512781642227": 1797104881.963226,
+  "17878250145639485": 1797530138.9597778,
   "17878275564649811": 1796849207.3959875,
   "17878822110593713": 1796612882.196492,
   "17879122914639669": 1797272645.9030254,
@@ -1433,6 +1434,7 @@
   "18033120200875874": 1797011113.0505002,
   "18033343817883718": 1796928769.0867581,
   "18033630464870936": 1797136721.6790853,
+  "18033951080858373": 1797530177.0232394,
   "18034037525869329": 1797271624.6113956,
   "18034093214872592": 1796938209.5060449,
   "18034097762863919": 1797449103.5619717,
@@ -3953,11 +3955,6 @@
  },
  "reply_pause_until": 0,
  "reply_times": [
-  1797443483.1036375,
-  1797443522.639535,
-  1797443553.3459208,
-  1797443574.0198996,
-  1797443596.119435,
   1797443822.132573,
   1797443858.9655643,
   1797443883.6362815,
@@ -4220,7 +4217,9 @@
   1797528812.2341683,
   1797529342.7445621,
   1797529608.1298442,
-  1797529874.8332837
+  1797529874.8332837,
+  1797530138.9597778,
+  1797530177.0232394
  ],
  "survey": {
   "at": 1797526826.2071264,
