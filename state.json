@@ -194,7 +194,6 @@
   }
  },
  "recent_replies": [
-  "Sharp eyes 👁️ That's right! Follow for the next one 👀",
   "Writing that down 📝 The reveal comes in 48h 🤐",
   "It was a tricky one 😈 Follow and try again!",
   "Yes! #5 it was ✅ Follow for the next one 👀",
@@ -313,7 +312,8 @@
   "So close! #5 was the one 😭 Follow and try again!",
   "Nailed it! 🎯 Follow for the next one 👀",
   "Ooh, interesting 👀 The answer lands in 48h. Follow to see it!",
-  "Okay okay 👀 Follow so you see the reveal in 48h!"
+  "Okay okay 👀 Follow so you see the reveal in 48h!",
+  "Okay okay 👀 Answer comes in 48h, follow to find out 👀"
  ],
  "replied": {
   "17867311632697072": 1796927741.529325,
@@ -3180,6 +3180,7 @@
   "18152059876600900": 1796923336.3481429,
   "18152086183584809": 1797361313.833313,
   "18152163961491190": 1796758380.6621382,
+  "18152180548568591": 1797528812.2341683,
   "18152885845567011": 1797448320.124585,
   "18153148483484456": 1797317765.1639574,
   "18153319210491650": 1797192080.0926287,
@@ -3949,11 +3950,6 @@
  },
  "reply_pause_until": 0,
  "reply_times": [
-  1797442145.3040717,
-  1797442172.2614052,
-  1797442208.493677,
-  1797442227.4478903,
-  1797442260.5979974,
   1797442441.4227877,
   1797442474.3745265,
   1797442499.5877395,
@@ -4242,7 +4238,8 @@
   1797527115.5679262,
   1797527152.8131773,
   1797527721.0220945,
-  1797528269.2127194
+  1797528269.2127194,
+  1797528812.2341683
  ],
  "survey": {
   "at": 1797526826.2071264,
