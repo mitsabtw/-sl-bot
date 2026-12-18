@@ -210,7 +210,6 @@
   }
  },
  "recent_replies": [
-  "Sharp eyes 👁️ That's right! Follow for more",
   "You got it! 🎉 Follow for the next one 👀",
   "Correct! 🏆 You're a Shuffle Master. Next one drops soon 👀",
   "You got it! 🎉 Follow for more",
@@ -329,7 +328,8 @@
   "Yes! #2 it was ✅ Follow for more",
   "You got it! 🎉 Next one drops soon 👀",
   "Locked in 🔒 Follow so you see the reveal tomorrow!",
-  "Saved your guess 💾 The answer lands tomorrow. Follow to see it!"
+  "Saved your guess 💾 The answer lands tomorrow. Follow to see it!",
+  "You got it! 🎉 Follow for more"
  ],
  "replied": {
   "17867311632697072": 1796927741.529325,
@@ -1625,6 +1625,7 @@
   "18062162402566765": 1797539851.869524,
   "18062251850805183": 1796843392.5660086,
   "18063651812804745": 1797240923.0471334,
+  "18064146071594328": 1797614150.1925886,
   "18064213439558576": 1797360313.315598,
   "18064423910646677": 1797104463.221664,
   "18064542359549307": 1797137616.278086,
@@ -4017,7 +4018,6 @@
  },
  "reply_pause_until": 0,
  "reply_times": [
-  1797527721.0220945,
   1797528269.2127194,
   1797528812.2341683,
   1797529342.7445621,
@@ -4067,7 +4067,8 @@
   1797613542.8388171,
   1797613811.3536484,
   1797613839.420518,
-  1797613869.5885377
+  1797613869.5885377,
+  1797614150.1925886
  ],
  "survey": {
   "at": 1797613228.6315343,
