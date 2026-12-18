@@ -210,7 +210,6 @@
   }
  },
  "recent_replies": [
-  "Correct! 🏆 You're a Shuffle Master. Follow and try the next one!",
   "So close 😭 Follow for a rematch tomorrow",
   "Nailed it! 🎯 Follow for more",
   "Eagle eyes 🦅 Follow and try the next one!",
@@ -329,7 +328,8 @@
   "Guess noted ✍️ The reveal comes in 48h. Follow so you catch it 👀",
   "Hmm, we'll see 🤫 The reveal comes tomorrow. Follow so you catch it 👀",
   "That was fast ⚡ Answer drops in 48h, follow so you don't miss it 👀",
-  "Guess noted ✍️ Answer comes in 48h, follow to find out 👀"
+  "Guess noted ✍️ Answer comes in 48h, follow to find out 👀",
+  "In the books 📖 Follow to see if you were right, the answer drops in 48h!"
  ],
  "replied": {
   "17867311632697072": 1796927741.529325,
@@ -2672,6 +2672,7 @@
   "18125372519072774": 1797140322.6980987,
   "18125373637946708": 1796736545.684637,
   "18125448442745933": 1796933742.4549305,
+  "18125509834990851": 1797616053.0831745,
   "18125530222956230": 1797240885.8677404,
   "18125637433937607": 1797462272.8265686,
   "18125701253078807": 1797137655.1973789,
@@ -4023,7 +4024,6 @@
  },
  "reply_pause_until": 0,
  "reply_times": [
-  1797529608.1298442,
   1797529874.8332837,
   1797530138.9597778,
   1797530177.0232394,
@@ -4075,7 +4075,8 @@
   1797615212.242487,
   1797615242.7301133,
   1797615766.4027238,
-  1797615789.4183195
+  1797615789.4183195,
+  1797616053.0831745
  ],
  "survey": {
   "at": 1797613228.6315343,
