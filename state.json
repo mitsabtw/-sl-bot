@@ -4073,7 +4073,7 @@
   1797616053.0831745
  ],
  "survey": {
-  "at": 1797613228.6315343,
+  "at": 1797618707.869478,
   "counts": {
    "p43": {
     "all": 338,
@@ -4082,16 +4082,16 @@
     "waiting": 0
    },
    "p44": {
-    "all": 217,
+    "all": 216,
     "missed": 10,
-    "total": 774,
-    "waiting": 2
+    "total": 776,
+    "waiting": 0
    },
    "p45": {
-    "all": 157,
+    "all": 158,
     "missed": 0,
-    "total": 693,
-    "waiting": 2
+    "total": 697,
+    "waiting": 0
    },
    "p46": {
     "all": 51,
@@ -4106,15 +4106,15 @@
     "waiting": 0
    },
    "p48": {
-    "all": 43,
+    "all": 44,
     "missed": 0,
-    "total": 80,
-    "waiting": 9
+    "total": 91,
+    "waiting": 0
    },
    "p49": {
-    "all": 0,
+    "all": 5,
     "missed": 0,
-    "total": 1,
+    "total": 13,
     "waiting": 0
    }
   }
