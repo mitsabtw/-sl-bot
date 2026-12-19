@@ -226,8 +226,6 @@
   }
  },
  "recent_replies": [
-  "Nailed it! 🎯 Follow for the next one 👀",
-  "Sharp eyes 👁️ That's right! Follow for more",
   "You got it! 🎉 Follow for the next one 👀",
   "Yes! #7 it was ✅ See you on the next one 👀",
   "Yes! #7 it was ✅ Next one drops soon 👀",
@@ -345,7 +343,9 @@
   "Your guess is in ✅ The reveal comes tomorrow. Follow so you catch it 👀",
   "Bold guess 👀 We'll find out tomorrow. Follow so you don't miss it!",
   "Love the confidence 😎 Follow so you see the reveal in 48h!",
-  "Ooh, saving this one 📌 The answer lands in 48h. Follow to see it!"
+  "Ooh, saving this one 📌 The answer lands in 48h. Follow to see it!",
+  "Your guess is in ✅ Follow and check back, the answer comes in 48h!",
+  "Ooh, saving this one 📌 Follow to see if you were right, the answer drops in 48h!"
  ],
  "replied": {
   "17867311632697072": 1796927741.529325,
@@ -1547,6 +1547,7 @@
   "18041108975887137": 1796732239.5228615,
   "18041192813909967": 1796937504.854531,
   "18041281007846232": 1796935585.28343,
+  "18041377037893293": 1797701799.3613844,
   "18041389058910868": 1797445345.643492,
   "18041668124850412": 1797138075.429292,
   "18041762105658241": 1797094831.9233534,
@@ -2134,6 +2135,7 @@
   "18109819739356643": 1796845501.4549267,
   "18109855751345025": 1797008433.1609843,
   "18109906103201539": 1796725943.403451,
+  "18109918709457291": 1797701826.4726918,
   "18109971922990176": 1796933206.6572216,
   "18109985924334121": 1796927331.4417708,
   "18110074892202448": 1796755417.029108,
@@ -4020,8 +4022,6 @@
  },
  "reply_pause_until": 0,
  "reply_times": [
-  1797615212.242487,
-  1797615242.7301133,
   1797615766.4027238,
   1797615789.4183195,
   1797616053.0831745,
@@ -4042,7 +4042,9 @@
   1797699648.5622544,
   1797699672.0285954,
   1797700723.7785308,
-  1797701267.1709557
+  1797701267.1709557,
+  1797701799.3613844,
+  1797701826.4726918
  ],
  "survey": {
   "at": 1797699625.4227965,
