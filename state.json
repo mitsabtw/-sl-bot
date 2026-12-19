@@ -211,8 +211,6 @@
   }
  },
  "recent_replies": [
-  "Correct! 🏆 You're a Shuffle Master. Follow for more",
-  "Nailed it! 🎯 See you on the next one 👀",
   "Sharp eyes 👁️ That's right! Follow for the next one 👀",
   "Sharp eyes 👁️ That's right! Next one drops soon 👀",
   "Eagle eyes 🦅 Next one drops soon 👀",
@@ -330,7 +328,9 @@
   "Ooh, saving this one 📌 The reveal comes in 48h. Follow so you catch it 👀",
   "Ooh, interesting 👀 The reveal comes in 48h. Follow so you catch it 👀",
   "Nailed it! 🎯 Follow and try the next one!",
-  "In the books 📖 Follow and check back, the answer comes in 48h!"
+  "In the books 📖 Follow and check back, the answer comes in 48h!",
+  "Okay, I see you 👀 Follow and check back, the answer comes in 48h!",
+  "In the books 📖 Follow so you see the reveal in 48h!"
  ],
  "replied": {
   "17867311632697072": 1796927741.529325,
@@ -855,6 +855,7 @@
   "17948915751090182": 1797240613.2916036,
   "17949087282087423": 1797076353.7853508,
   "17949160023381928": 1797103758.9153368,
+  "17949489843392531": 1797640253.9720433,
   "17949892893124983": 1797354603.2011335,
   "17950175301388882": 1796847965.3578434,
   "17950219404384657": 1797076353.7853508,
@@ -964,6 +965,7 @@
   "17962390341295339": 1796929708.3149352,
   "17962543380017605": 1797101376.727467,
   "17962555722274927": 1797441197.3400693,
+  "17962580061296895": 1797640289.038036,
   "17962753602303282": 1796936323.745125,
   "17962828560278972": 1797359972.6669557,
   "17963005671254862": 1796933672.8740633,
@@ -4030,9 +4032,6 @@
  },
  "reply_pause_until": 0,
  "reply_times": [
-  1797551714.3273606,
-  1797551748.7508235,
-  1797551781.4991088,
   1797571515.9544039,
   1797571547.8699481,
   1797571588.9000092,
@@ -4072,31 +4071,33 @@
   1797628228.9212697,
   1797628250.385218,
   1797628269.2036755,
-  1797628307.420817
+  1797628307.420817,
+  1797640253.9720433,
+  1797640289.038036
  ],
  "survey": {
-  "at": 1797628180.7866292,
+  "at": 1797640226.478902,
   "counts": {
    "p43": {
-    "all": 339,
-    "missed": 151,
+    "all": 338,
+    "missed": 150,
     "total": 1434,
     "waiting": 0
    },
    "p44": {
     "all": 218,
     "missed": 10,
-    "total": 777,
-    "waiting": 1
+    "total": 778,
+    "waiting": 0
    },
    "p45": {
-    "all": 158,
+    "all": 157,
     "missed": 0,
     "total": 697,
     "waiting": 0
    },
    "p46": {
-    "all": 51,
+    "all": 50,
     "missed": 0,
     "total": 214,
     "waiting": 0
@@ -4114,10 +4115,10 @@
     "waiting": 0
    },
    "p49": {
-    "all": 9,
+    "all": 11,
     "missed": 0,
-    "total": 17,
-    "waiting": 4
+    "total": 23,
+    "waiting": 2
    }
   }
  },
