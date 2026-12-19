@@ -226,7 +226,6 @@
   }
  },
  "recent_replies": [
-  "You got it! 🎉 Follow and try the next one!",
   "Eagle eyes 🦅 Follow for more",
   "Nailed it! 🎯 Follow for the next one 👀",
   "Sharp eyes 👁️ That's right! Follow for more",
@@ -345,7 +344,8 @@
   "Yes! #8 it was ✅ Follow for more",
   "Brave choice 😏 Follow to see if you were right, the answer drops tomorrow!",
   "Your guess is in ✅ The reveal comes tomorrow. Follow so you catch it 👀",
-  "Bold guess 👀 We'll find out tomorrow. Follow so you don't miss it!"
+  "Bold guess 👀 We'll find out tomorrow. Follow so you don't miss it!",
+  "Love the confidence 😎 Follow so you see the reveal in 48h!"
  ],
  "replied": {
   "17867311632697072": 1796927741.529325,
@@ -2495,6 +2495,7 @@
   "18120982472109161": 1797539679.2081094,
   "18121005925824645": 1796849706.3726246,
   "18121019867609243": 1797101430.1034179,
+  "18121032512011780": 1797700723.7785308,
   "18121055776818895": 1796755385.7429845,
   "18121073153328580": 1797238009.7820022,
   "18121086704103640": 1797094831.9233534,
@@ -4022,7 +4023,6 @@
  },
  "reply_pause_until": 0,
  "reply_times": [
-  1797614150.1925886,
   1797614419.2913752,
   1797615212.242487,
   1797615242.7301133,
@@ -4044,7 +4044,8 @@
   1797678324.5259192,
   1797678354.06983,
   1797699648.5622544,
-  1797699672.0285954
+  1797699672.0285954,
+  1797700723.7785308
  ],
  "survey": {
   "at": 1797699625.4227965,
