@@ -40,7 +40,9 @@
   "2026-12-18": {
    "posted": "p49"
   },
-  "2026-12-19": {}
+  "2026-12-19": {
+   "posted": "p50"
+  }
  },
  "fails": 0,
  "ig": {
@@ -198,7 +200,11 @@
    "host": "pages",
    "media_id": "18665782849012518",
    "permalink": "https://www.instagram.com/reel/DhDpkIazAnC/",
-   "posted_at": 1797526812.167722
+   "posted_at": 1797526812.167722,
+   "reveal": {
+    "at": 1797699625.419833,
+    "id": "17919367443280809"
+   }
   },
   "p49": {
    "comments": {
@@ -208,11 +214,18 @@
    "media_id": "18121189745095276",
    "permalink": "https://www.instagram.com/reel/DhGOdZfh6vo/",
    "posted_at": 1797613211.0440412
+  },
+  "p50": {
+   "comments": {
+    "pinned": "17910837072600073"
+   },
+   "host": "pages",
+   "media_id": "18234647653332992",
+   "permalink": "https://www.instagram.com/reel/DhIzGj4t34K/",
+   "posted_at": 1797699611.2234786
   }
  },
  "recent_replies": [
-  "Eagle eyes 🦅 Follow for the next one 👀",
-  "Eagle eyes 🦅 See you on the next one 👀",
   "You got it! 🎉 Follow and try the next one!",
   "Eagle eyes 🦅 Follow for more",
   "Nailed it! 🎯 Follow for the next one 👀",
@@ -330,7 +343,9 @@
   "Love the confidence 😎 We'll find out tomorrow. Follow so you don't miss it!",
   "Correct! 🏆 You're a Shuffle Master. Follow and try the next one!",
   "Yes! #8 it was ✅ Follow for more",
-  "Brave choice 😏 Follow to see if you were right, the answer drops tomorrow!"
+  "Brave choice 😏 Follow to see if you were right, the answer drops tomorrow!",
+  "Your guess is in ✅ The reveal comes tomorrow. Follow so you catch it 👀",
+  "Bold guess 👀 We'll find out tomorrow. Follow so you don't miss it!"
  ],
  "replied": {
   "17867311632697072": 1796927741.529325,
@@ -1750,6 +1765,7 @@
   "18083543312786185": 1796930123.2551584,
   "18083572298403552": 1796753763.7959728,
   "18083601374730183": 1796937151.4958146,
+  "18083618123564512": 1797699672.0285954,
   "18083860577730146": 1796755068.25969,
   "18083874173415371": 1797431057.3778298,
   "18083950784410917": 1797030540.827828,
@@ -1864,7 +1880,6 @@
   "18096431939487107": 1796836251.1966279,
   "18096489980241480": 1797138455.0746982,
   "18096523310678520": 1796725408.1522772,
-  "18096651470201912": 1796662836.6262286,
   "18096926039693384": 1797449050.9244232,
   "18097054661701198": 1796842435.0162213,
   "18097155755212689": 1797187927.6909342,
@@ -3631,6 +3646,7 @@
   "18350011240259814": 1796728502.5209475,
   "18350014831251057": 1797191594.3845162,
   "18352006606269419": 1797076353.7853508,
+  "18352185955250033": 1797699648.5622544,
   "18352267450249704": 1797018569.100604,
   "18352635637254772": 1796690994.170581,
   "18352740598253510": 1797358091.8124986,
@@ -4042,17 +4058,13 @@
   1797659299.4944384,
   1797678295.855601,
   1797678324.5259192,
-  1797678354.06983
+  1797678354.06983,
+  1797699648.5622544,
+  1797699672.0285954
  ],
  "survey": {
-  "at": 1797695690.984947,
+  "at": 1797699625.4227965,
   "counts": {
-   "p43": {
-    "all": 337,
-    "missed": 150,
-    "total": 1436,
-    "waiting": 0
-   },
    "p44": {
     "all": 218,
     "missed": 10,
@@ -4080,13 +4092,19 @@
    "p48": {
     "all": 45,
     "missed": 0,
-    "total": 93,
+    "total": 94,
     "waiting": 0
    },
    "p49": {
-    "all": 13,
+    "all": 15,
     "missed": 0,
-    "total": 32,
+    "total": 34,
+    "waiting": 2
+   },
+   "p50": {
+    "all": 0,
+    "missed": 0,
+    "total": 1,
     "waiting": 0
    }
   }
