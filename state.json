@@ -237,8 +237,6 @@
   }
  },
  "recent_replies": [
-  "Love the confidence 😎 We'll find out tomorrow. Follow so you don't miss it!",
-  "Correct! 🏆 You're a Shuffle Master. Follow and try the next one!",
   "Yes! #8 it was ✅ Follow for more",
   "Brave choice 😏 Follow to see if you were right, the answer drops tomorrow!",
   "Your guess is in ✅ The reveal comes tomorrow. Follow so you catch it 👀",
@@ -356,7 +354,9 @@
   "Brave choice 😏 Answer drops in 48h 👀",
   "Writing that down 📝 Follow and check back, the answer comes in 48h!",
   "Final answer? 👀 Answer comes in 48h, follow to find out 👀",
-  "Ooh, saving this one 📌 Answer comes in 48h, follow to find out 👀"
+  "Ooh, saving this one 📌 Answer comes in 48h, follow to find out 👀",
+  "Your guess is in ✅ Follow to see if you were right, the answer drops in 48h!",
+  "Ooh, saving this one 📌 Follow so you see the reveal in 48h!"
  ],
  "replied": {
   "17867311632697072": 1796927741.529325,
@@ -670,6 +670,7 @@
   "17922284895470281": 1797271962.7086449,
   "17922335883550268": 1797018540.6250997,
   "17922357243492720": 1797429954.8839655,
+  "17922450522261848": 1797806852.287012,
   "17922483834523481": 1796937707.8756957,
   "17922494421542630": 1796839603.0365334,
   "17922509016551259": 1797031055.744269,
@@ -1682,6 +1683,7 @@
   "18093109793278877": 1796847817.4963825,
   "18093270392252258": 1797076353.7853508,
   "18093281876285979": 1797101056.3622649,
+  "18093303440686896": 1797806877.926229,
   "18093396380275459": 1797017281.225861,
   "18093428414281646": 1797028048.9482038,
   "18093539246271283": 1796936707.0997698,
@@ -3701,7 +3703,9 @@
   1797806564.2425888,
   1797806588.2775078,
   1797806613.344487,
-  1797806648.9284732
+  1797806648.9284732,
+  1797806852.287012,
+  1797806877.926229
  ],
  "survey": {
   "at": 1797805487.1719613,
