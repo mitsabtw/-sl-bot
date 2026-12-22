@@ -1,5 +1,7 @@
 {
- "alerts": {},
+ "alerts": {
+  "queue_low": 3
+ },
  "days": {
   "2026-12-09": {
    "posted": "p39"
@@ -40,7 +42,9 @@
   "2026-12-21": {
    "posted": "p52"
   },
-  "2026-12-22": {}
+  "2026-12-22": {
+   "posted": "p53"
+  }
  },
  "fails": 0,
  "ig": {
@@ -237,7 +241,11 @@
    "host": "pages",
    "media_id": "17992804544880302",
    "permalink": "https://www.instagram.com/reel/DhLX8OyqUYS/",
-   "posted_at": 1797786011.0419178
+   "posted_at": 1797786011.0419178,
+   "reveal": {
+    "at": 1797958828.7496214,
+    "id": "18137388562708091"
+   }
   },
   "p52": {
    "comments": {
@@ -247,11 +255,18 @@
    "media_id": "18198036625410314",
    "permalink": "https://www.instagram.com/reel/DhN8sqetdJk/",
    "posted_at": 1797872412.0339272
+  },
+  "p53": {
+   "comments": {
+    "pinned": "17918514132475929"
+   },
+   "host": "pages",
+   "media_id": "18125249489072944",
+   "permalink": "https://www.instagram.com/reel/DhQhiqqqjos/",
+   "posted_at": 1797958810.6022134
   }
  },
  "recent_replies": [
-  "Love the confidence 😎 We'll find out in 48h. Follow so you don't miss it!",
-  "Guess received 📬 The reveal comes in 48h. Follow so you catch it 👀",
   "Brave choice 😏 Follow and check back, the answer comes in 48h!",
   "Locked in! 🔐 Follow to see if you were right, the answer drops in 48h!",
   "Confident! 😎 Answer comes in 48h, follow to find out 👀",
@@ -369,7 +384,9 @@
   "Yes! #3 it was ✅ Follow and try the next one!",
   "Locked in! 🔐 Follow for the answer, it drops tomorrow 👀",
   "Interesting pick 🤔 Follow so you see the reveal tomorrow!",
-  "Quick eyes? 👁️ We will see The answer lands in a few hours. Follow to see it!"
+  "Quick eyes? 👁️ We will see The answer lands in a few hours. Follow to see it!",
+  "Saved your guess 💾 Follow to see if you were right, the answer drops tomorrow!",
+  "Okay, I see you 👀 We'll find out tomorrow. Follow so you don't miss it!"
  ],
  "replied": {
   "17867311632697072": 1796927741.529325,
@@ -907,6 +924,7 @@
   "17965123170267695": 1796933915.8007,
   "17965203729254609": 1797539825.4018912,
   "17965410912258275": 1797136354.2215357,
+  "17965911054275863": 1797958828.7534642,
   "17966110515251896": 1797030636.6536877,
   "17966129988000716": 1797102297.0948653,
   "17966182947255105": 1797269741.1863675,
@@ -1294,6 +1312,7 @@
   "18032836520700607": 1797354327.4561737,
   "18032930858698782": 1797872439.4102502,
   "18033120200875874": 1797011113.0505002,
+  "18033209084921976": 1797958846.7765083,
   "18033343817883718": 1796928769.0867581,
   "18033630464870936": 1797136721.6790853,
   "18033951080858373": 1797530177.0232394,
@@ -2060,6 +2079,7 @@
   "18119571494612845": 1797444761.719979,
   "18119707784030212": 1797900023.545686,
   "18119727485132252": 1797102317.7037048,
+  "18119748113133133": 1797958877.4819345,
   "18119758016029922": 1797358906.7831318,
   "18119769914166003": 1797076353.7853508,
   "18119772947029199": 1797428753.3773978,
@@ -3369,8 +3389,6 @@
  },
  "reply_pause_until": 0,
  "reply_times": [
-  1797872439.4102502,
-  1797872477.6334028,
   1797872515.329105,
   1797872556.7055619,
   1797872597.3513923,
@@ -3419,17 +3437,13 @@
   1797923268.0704985,
   1797951637.0093596,
   1797951667.3459094,
-  1797951707.9803119
+  1797951707.9803119,
+  1797958846.7765083,
+  1797958877.4819345
  ],
  "survey": {
-  "at": 1797951612.6843843,
+  "at": 1797958828.7534642,
   "counts": {
-   "p46": {
-    "all": 50,
-    "missed": 0,
-    "total": 214,
-    "waiting": 0
-   },
    "p47": {
     "all": 45,
     "missed": 0,
@@ -3457,14 +3471,20 @@
    "p51": {
     "all": 96,
     "missed": 0,
-    "total": 200,
-    "waiting": 1
+    "total": 202,
+    "waiting": 0
    },
    "p52": {
-    "all": 27,
+    "all": 30,
     "missed": 0,
-    "total": 55,
+    "total": 60,
     "waiting": 2
+   },
+   "p53": {
+    "all": 0,
+    "missed": 0,
+    "total": 1,
+    "waiting": 0
    }
   }
  },
