@@ -106,7 +106,7 @@ POOLS = {
              ['Follow for more, they get way harder!', "Try the next one, follow so you don't miss it!", 'Follow and prove it on the next level!',
               'Follow, the next one is harder 😈'],
              ['They get way harder 😈', 'Wait for the next one 😈']),
-    'hard': (['Same here 😭', "It's tricky, right? 😅", "Don't give up! 💪", 'EXTREME MODE is no joke 😅', 'Even we get lost sometimes 😭',
+    'hard': (['Same here 😭', "It's tricky, right? 😅", "Don't give up! 💪", "This one's a real brain-burner 😅", 'Even we get lost sometimes 😭',
               'Your eyes will get faster 👀'],
              ["Follow for more, you'll get the next one!", 'Follow and train your eyes with us 👀', 'Follow for a new one every day',
               'Follow and try again tomorrow!'],
