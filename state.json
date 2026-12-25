@@ -289,9 +289,6 @@
   }
  },
  "recent_replies": [
-  "That was fast ⚡ We'll find out tomorrow. Follow so you don't miss it!",
-  "Ooh, saving this one 📌 Find out tomorrow 👀",
-  "You sound sure 😎 Follow for the answer, it drops tomorrow 👀",
   "Noted 📝 Follow so you see the reveal tomorrow!",
   "Final answer? 👀 Answer drops tomorrow, follow so you don't miss it 👀",
   "Hmm 🤔 could be! Answer comes tomorrow, follow to find out 👀",
@@ -408,7 +405,10 @@
   "Confident! 😎 The answer lands in 48h. Follow to see it!",
   "Nailed it! 🎯 Follow for more",
   "Final answer? 👀 Follow for the answer, it drops in 48h 👀",
-  "Saved your guess 💾 Answer comes in 48h, follow to find out 👀"
+  "Saved your guess 💾 Answer comes in 48h, follow to find out 👀",
+  "Sharp eyes 👁️ That's right! Follow for more",
+  "Interesting pick 🤔 The reveal comes in 48h. Follow so you catch it 👀",
+  "Eagle eyes 🦅 Follow for more"
  ],
  "replied": {
   "17868405681693920": 1797461518.0860457,
@@ -1091,6 +1091,7 @@
   "18055975421819309": 1797364448.1601999,
   "18057116972821373": 1798040929.7287154,
   "18057285098815916": 1797805937.0236678,
+  "18058903484613424": 1798163598.3112886,
   "18059246336592772": 1797272548.5131955,
   "18059539031588283": 1797462361.8398695,
   "18061953455573902": 1797186264.0359967,
@@ -1447,6 +1448,7 @@
   "18116780318240455": 1797187968.4322329,
   "18116810534176486": 1797244286.4883192,
   "18116818832130451": 1797140282.752064,
+  "18116819684233639": 1798163540.6949105,
   "18116921021614152": 1797185395.3635902,
   "18117123803135684": 1797181235.8600273,
   "18117123833227942": 1798012837.1545022,
@@ -1494,6 +1496,7 @@
   "18119246917853926": 1797446803.0224159,
   "18119266472125054": 1797189909.796871,
   "18119267654036265": 1797429928.3540196,
+  "18119322176126091": 1798163580.397103,
   "18119371415151292": 1797872678.2977874,
   "18119521370187746": 1797322303.0406091,
   "18119571494612845": 1797444761.719979,
@@ -2369,11 +2372,6 @@
  },
  "reply_pause_until": 0,
  "reply_times": [
-  1798061844.0023427,
-  1798061862.5713944,
-  1798061895.538461,
-  1798061919.4814875,
-  1798061951.7352912,
   1798077401.120388,
   1798077433.0540538,
   1798077477.848387,
@@ -2393,10 +2391,13 @@
   1798148138.40296,
   1798148163.1546354,
   1798148192.47369,
-  1798148226.7003734
+  1798148226.7003734,
+  1798163540.6949105,
+  1798163580.397103,
+  1798163598.3112886
  ],
  "survey": {
-  "at": 1798148123.2078347,
+  "at": 1798163526.2416987,
   "counts": {
    "p49": {
     "all": 18,
@@ -2407,12 +2408,12 @@
    "p50": {
     "all": 83,
     "missed": 3,
-    "total": 161,
-    "waiting": 1
+    "total": 162,
+    "waiting": 0
    },
    "p51": {
-    "all": 98,
-    "missed": 3,
+    "all": 106,
+    "missed": 5,
     "total": 206,
     "waiting": 0
    },
@@ -2423,10 +2424,10 @@
     "waiting": 0
    },
    "p53": {
-    "all": 162,
+    "all": 164,
     "missed": 0,
-    "total": 320,
-    "waiting": 0
+    "total": 322,
+    "waiting": 2
    },
    "p54": {
     "all": 28,
@@ -2435,10 +2436,10 @@
     "waiting": 0
    },
    "p57": {
-    "all": 7,
+    "all": 8,
     "missed": 0,
-    "total": 13,
-    "waiting": 3
+    "total": 17,
+    "waiting": 1
    }
   }
  },
