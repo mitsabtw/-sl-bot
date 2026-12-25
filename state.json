@@ -289,8 +289,6 @@
   }
  },
  "recent_replies": [
-  "Ooh, saving this one 📌 Follow and check back, the answer comes tomorrow!",
-  "Your guess is in ✅ Answer comes tomorrow, follow to find out 👀",
   "Guess received 📬 Answer comes tomorrow, follow to find out 👀",
   "Quick eyes? 👁️ We will see Follow so you see the reveal tomorrow!",
   "Locked in 🔒 Follow and check back, the answer comes tomorrow!",
@@ -408,7 +406,9 @@
   "Eagle eyes 🦅 Follow for more",
   "Yes! #6 it was ✅ Follow and try the next one!",
   "Quick eyes? 👁️ We will see Find out tomorrow 👀",
-  "Saved your guess 💾 The answer lands in a few hours. Follow to see it!"
+  "Saved your guess 💾 The answer lands in a few hours. Follow to see it!",
+  "Sealed 🔏 The answer lands tomorrow. Follow to see it!",
+  "Okay, I see you 👀 Answer comes tomorrow, follow to find out 👀"
  ],
  "replied": {
   "17868405681693920": 1797461518.0860457,
@@ -1288,6 +1288,7 @@
   "18111255500372680": 1797710441.0278883,
   "18111286049630374": 1797181235.8600273,
   "18111375881344500": 1798040915.5148818,
+  "18111444104361751": 1798216635.3807135,
   "18111474716330321": 1797241092.2621043,
   "18111521189647222": 1797238009.7820022,
   "18111604978979598": 1797272668.318649,
@@ -1509,6 +1510,7 @@
   "18124349651011371": 1797355627.1608338,
   "18124360583008714": 1797428753.3773978,
   "18124362626589709": 1797269368.5422044,
+  "18124379303084613": 1798216593.614571,
   "18124408640584714": 1797238009.7820022,
   "18124428022990406": 1797444820.6244833,
   "18124444099964839": 1797239052.5930164,
@@ -2210,10 +2212,6 @@
  },
  "reply_pause_until": 0,
  "reply_times": [
-  1798129844.2039382,
-  1798129871.0315053,
-  1798129891.2644935,
-  1798129915.571496,
   1798132141.186309,
   1798133152.1322281,
   1798133178.5142555,
@@ -2228,10 +2226,12 @@
   1798163598.3112886,
   1798189252.0816922,
   1798189290.007172,
-  1798189331.3655984
+  1798189331.3655984,
+  1798216593.614571,
+  1798216635.3807135
  ],
  "survey": {
-  "at": 1798189225.6710498,
+  "at": 1798216575.8680825,
   "counts": {
    "p49": {
     "all": 18,
@@ -2248,13 +2248,13 @@
    "p51": {
     "all": 107,
     "missed": 5,
-    "total": 207,
-    "waiting": 1
+    "total": 208,
+    "waiting": 0
    },
    "p52": {
-    "all": 33,
+    "all": 32,
     "missed": 0,
-    "total": 66,
+    "total": 64,
     "waiting": 0
    },
    "p53": {
@@ -2266,14 +2266,14 @@
    "p54": {
     "all": 29,
     "missed": 0,
-    "total": 58,
-    "waiting": 1
+    "total": 59,
+    "waiting": 0
    },
    "p57": {
-    "all": 9,
+    "all": 11,
     "missed": 0,
-    "total": 19,
-    "waiting": 1
+    "total": 22,
+    "waiting": 2
    }
   }
  },
