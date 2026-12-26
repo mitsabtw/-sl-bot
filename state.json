@@ -1,9 +1,6 @@
 {
  "alerts": {},
  "days": {
-  "2026-12-13": {
-   "posted": "p44"
-  },
   "2026-12-14": {
    "posted": "p45"
   },
@@ -42,7 +39,8 @@
   },
   "2026-12-26": {
    "posted": "p59"
-  }
+  },
+  "2026-12-27": {}
  },
  "fails": 0,
  "ig": {
@@ -317,7 +315,6 @@
   }
  },
  "recent_replies": [
-  "Ooh, saving this one 📌 Answer comes tomorrow, follow to find out 👀",
   "Writing that down 📝 Follow and check back, the answer comes tomorrow!",
   "Noted 📝 The reveal comes tomorrow 🤐",
   "You sound sure 😎 Follow to see if you were right, the answer drops tomorrow!",
@@ -436,7 +433,8 @@
   "Hmm, we'll see 🤫 The reveal comes in 48h. Follow so you catch it 👀",
   "Correct! 🏆 You're a Shuffle Master. Next one drops soon 👀",
   "Writing that down 📝 We'll see in 48h!",
-  "Bold guess 👀 We'll find out in 48h. Follow so you don't miss it!"
+  "Bold guess 👀 We'll find out in 48h. Follow so you don't miss it!",
+  "Interesting pick 🤔 We'll find out in 48h. Follow so you don't miss it!"
  ],
  "replied": {
   "17868405681693920": 1797461518.0860457,
@@ -827,6 +825,7 @@
   "18029695364868085": 1797444558.6407402,
   "18030647564945851": 1798061808.5930946,
   "18031167020928647": 1797613869.5885377,
+  "18031365236868522": 1798326347.642973,
   "18031674986946339": 1797440729.9087286,
   "18031807793704573": 1797710017.8710914,
   "18031920149926347": 1797701267.1709557,
@@ -1728,9 +1727,6 @@
  },
  "reply_pause_until": 0,
  "reply_times": [
-  1798234685.833302,
-  1798234707.5262678,
-  1798234724.874537,
   1798274421.4537,
   1798274459.5841115,
   1798298305.176783,
@@ -1742,10 +1738,11 @@
   1798305911.989199,
   1798306162.8821943,
   1798307160.9148316,
-  1798309633.2363014
+  1798309633.2363014,
+  1798326347.642973
  ],
  "survey": {
-  "at": 1798314257.9093328,
+  "at": 1798326328.2310083,
   "counts": {
    "p51": {
     "all": 106,
@@ -1784,10 +1781,10 @@
     "waiting": 0
    },
    "p59": {
-    "all": 3,
+    "all": 4,
     "missed": 0,
-    "total": 7,
-    "waiting": 0
+    "total": 8,
+    "waiting": 1
    }
   }
  },
