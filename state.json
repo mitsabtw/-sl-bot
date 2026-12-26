@@ -302,8 +302,6 @@
   }
  },
  "recent_replies": [
-  "In the books 📖 Answer comes tomorrow!",
-  "You sound sure 😎 Answer comes tomorrow, follow to find out 👀",
   "You sound sure 😎 We'll see tomorrow!",
   "Alright, locked 🔒 The answer lands tomorrow. Follow to see it!",
   "Love the confidence 😎 Find out tomorrow 👀",
@@ -421,7 +419,9 @@
   "Alright, locked 🔒 The answer lands in 48h. Follow to see it!",
   "No take-backs 😏 Answer drops in 48h, follow so you don't miss it 👀",
   "Bold guess 👀 Follow and check back, the answer comes in 48h!",
-  "Noted 📝 Answer drops in 48h, follow so you don't miss it 👀"
+  "Noted 📝 Answer drops in 48h, follow so you don't miss it 👀",
+  "That made our day 💛 Follow for more 👀",
+  "You got it! 🎉 Follow for more"
  ],
  "replied": {
   "17868405681693920": 1797461518.0860457,
@@ -1309,6 +1309,7 @@
   "18120069863335621": 1797239151.2184715,
   "18120183803167929": 1797317441.4751031,
   "18120190673107244": 1797444116.91174,
+  "18120198989618135": 1798274421.4537,
   "18120234845037689": 1798013404.7803724,
   "18120314972336085": 1797972846.26824,
   "18120358568606787": 1797447424.080017,
@@ -1529,6 +1530,7 @@
   "18136720306685460": 1797273033.2782912,
   "18136744246753742": 1797459094.9284675,
   "18136773907745099": 1797430348.003312,
+  "18136786441701746": 1798274459.5841115,
   "18136802452703433": 1797460787.0678587,
   "18136882892487325": 1797442966.9517217,
   "18136917842494907": 1797358525.4966457,
@@ -1954,9 +1956,6 @@
  },
  "reply_pause_until": 0,
  "reply_times": [
-  1798163540.6949105,
-  1798163580.397103,
-  1798163598.3112886,
   1798189252.0816922,
   1798189290.007172,
   1798189331.3655984,
@@ -1968,10 +1967,12 @@
   1798221676.4719276,
   1798234685.833302,
   1798234707.5262678,
-  1798234724.874537
+  1798234724.874537,
+  1798274421.4537,
+  1798274459.5841115
  ],
  "survey": {
-  "at": 1798249677.692765,
+  "at": 1798274409.6274898,
   "counts": {
    "p50": {
     "all": 82,
@@ -1992,10 +1993,10 @@
     "waiting": 0
    },
    "p53": {
-    "all": 163,
+    "all": 165,
     "missed": 0,
-    "total": 324,
-    "waiting": 0
+    "total": 326,
+    "waiting": 2
    },
    "p54": {
     "all": 28,
