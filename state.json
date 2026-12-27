@@ -40,7 +40,9 @@
   "2026-12-26": {
    "posted": "p59"
   },
-  "2026-12-27": {}
+  "2026-12-27": {
+   "posted": "p60"
+  }
  },
  "fails": 0,
  "ig": {
@@ -302,7 +304,11 @@
    "host": "pages",
    "media_id": "17925633315243330",
    "permalink": "https://www.instagram.com/reel/DhYPNGoAUOp/",
-   "posted_at": 1798218010.9357293
+   "posted_at": 1798218010.9357293,
+   "reveal": {
+    "at": 1798390826.266062,
+    "id": "17918269881488395"
+   }
   },
   "p59": {
    "comments": {
@@ -312,6 +318,15 @@
    "media_id": "17918162070577452",
    "permalink": "https://www.instagram.com/reel/Dha0rxVvjqj/",
    "posted_at": 1798304411.3088732
+  },
+  "p60": {
+   "comments": {
+    "pinned": "18096143600705393"
+   },
+   "host": "pages",
+   "media_id": "17921831766469771",
+   "permalink": "https://www.instagram.com/reel/DhdYxm0PL28/",
+   "posted_at": 1798390812.5277486
   }
  },
  "recent_replies": [
