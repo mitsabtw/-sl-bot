@@ -34,13 +34,13 @@ def _clean(text):
     return re.sub(r'\s+', ' ', t).strip().lower()
 
 
-def guesses(text):
-    """The cell numbers (1-12) a comment names, in order, without duplicates."""
+def guesses(text, top=12):
+    """The cell numbers (1..top; 12 for the shell games, 25 for the big cup grids) a comment names, in order, without duplicates."""
     t = _clean(text)
     out = []
     for m in _NUM.finditer(t):
         n = int(m.group(1))
-        if not 1 <= n <= 12:
+        if not 1 <= n <= top:
             continue
         if _UNIT_AFTER.match(t, m.end()) or _WORD_BEFORE.search(t[:m.start()].rstrip()):
             continue
@@ -53,8 +53,8 @@ def guesses(text):
     return out
 
 
-def classify(text):
-    """(kind, number) or None when the comment is better left alone."""
+def classify(text, top=12):
+    """(kind, number) or None when the comment is better left alone. top = the highest number on that video."""
     t = _clean(text)
     if not t or len(t) > 220:
         return None
@@ -63,7 +63,7 @@ def classify(text):
     t = re.sub(r'@[\w.]+', ' ', t).strip()        # tagging a friend is not addressed to us
     if not t:
         return None
-    nums = guesses(t)
+    nums = guesses(t, top)
     if _ASK.search(t) and not nums:
         return ('ask', None)
     if nums:

@@ -297,6 +297,17 @@ def replies_are_limited_varied_and_leak_nothing():
 
 
 @test
+def big_grids_accept_guesses_up_to_their_size():
+    from bot import textgen
+    assert textgen.guesses('17') == [] and textgen.classify('17') is None, 'a 12-cell video ignores 17'
+    assert textgen.guesses('17', 25) == [17]
+    assert textgen.classify('#23!!', 25) == ('guess', 23)
+    assert textgen.classify('i think 7', 25) == ('guess', 7)
+    assert textgen.guesses('25 seconds', 25) == [] and textgen.guesses('26', 25) == [] and textgen.guesses('2025', 25) == []
+    assert textgen.guesses('12 or 19', 25) == [12, 19]
+
+
+@test
 def after_the_reveal_guesses_get_a_verdict():
     e = Env()
     e.tick('2026-12-10 19:50')

@@ -161,7 +161,7 @@ def replies(ctx):
                     if not old:
                         state['replied'][cid] = now      # already answered, by hand or by an earlier run
                     continue
-                kind = textgen.classify(c.get('text') or '')
+                kind = textgen.classify(c.get('text') or '', int((ctx.posts.get(pid) or {}).get('top') or 12))
                 if not kind:
                     if not old:
                         state['replied'][cid] = now      # spam, insults, things we do not understand: left alone
