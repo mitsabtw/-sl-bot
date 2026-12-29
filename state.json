@@ -341,7 +341,6 @@
   }
  },
  "recent_replies": [
-  "Sharp eyes 👁️ Try the next one, follow so you don't miss it!",
   "Saved your guess 💾 Answer drops tomorrow 👀",
   "Okay, I see you 👀 The answer lands tomorrow. Follow to see it!",
   "Final answer? 👀 We'll find out tomorrow. Follow so you don't miss it!",
@@ -460,7 +459,8 @@
   "Locked in 🔒 Follow and check back, the answer comes in 48h!",
   "Saved your guess 💾 We'll find out in 48h. Follow so you don't miss it!",
   "Hmm 🤔 could be! Answer comes in 48h, follow to find out 👀",
-  "That was fast ⚡ We'll find out in 48h. Follow so you don't miss it!"
+  "That was fast ⚡ We'll find out in 48h. Follow so you don't miss it!",
+  "Alright, locked 🔒 The reveal comes tomorrow. Follow so you catch it 👀"
  ],
  "replied": {
   "17868793317694346": 1797875961.8710244,
@@ -681,6 +681,7 @@
   "18044794280814628": 1797806462.367832,
   "18045409625848736": 1798077401.120388,
   "18047047784654225": 1798040915.5148818,
+  "18047350430844839": 1798538552.4702194,
   "18051175847639297": 1797613542.8388171,
   "18053092802822633": 1797710895.1752326,
   "18055202654816368": 1797594018.6853473,
@@ -770,7 +771,6 @@
   "18108533426436531": 1797839799.4525177,
   "18109150745360236": 1797710381.8992,
   "18109354469381279": 1798305911.989199,
-  "18109489310376883": 1797497708.766933,
   "18109918709457291": 1797701826.4726918,
   "18110282524992216": 1797989378.0298605,
   "18110368121001096": 1797972988.9480932,
@@ -1081,10 +1081,6 @@
  },
  "reply_pause_until": 0,
  "reply_times": [
-  1798445246.7509155,
-  1798445281.7013052,
-  1798445316.6481295,
-  1798445338.107958,
   1798477233.92875,
   1798477263.2256846,
   1798477281.7368839,
@@ -1111,10 +1107,11 @@
   1798511304.222667,
   1798511329.464922,
   1798511358.5377185,
-  1798511569.6267948
+  1798511569.6267948,
+  1798538552.4702194
  ],
  "survey": {
-  "at": 1798511084.4793983,
+  "at": 1798538540.601576,
   "counts": {
    "p53": {
     "all": 171,
@@ -1153,10 +1150,10 @@
     "waiting": 0
    },
    "p67": {
-    "all": 24,
+    "all": 25,
     "missed": 0,
-    "total": 39,
-    "waiting": 11
+    "total": 51,
+    "waiting": 1
    }
   }
  },
