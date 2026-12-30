@@ -369,9 +369,6 @@
   }
  },
  "recent_replies": [
-  "Your guess is in ✅ We'll find out tomorrow. Follow so you don't miss it!",
-  "Hmm, we'll see 🤫 The reveal comes in 48h. Follow so you catch it 👀",
-  "Correct! 🏆 You're a Shuffle Master. Next one drops soon 👀",
   "Writing that down 📝 We'll see in 48h!",
   "Bold guess 👀 We'll find out in 48h. Follow so you don't miss it!",
   "Interesting pick 🤔 We'll find out in 48h. Follow so you don't miss it!",
@@ -488,7 +485,10 @@
   "Hmm, we'll see 🤫 We'll find out in 48h. Follow so you don't miss it!",
   "Brave choice 😏 Answer comes in 48h, follow to find out 👀",
   "Your guess is in ✅ Follow for the answer, it drops in 48h 👀",
-  "Okay, I see you 👀 Follow for the answer, it drops in 48h 👀"
+  "Okay, I see you 👀 Follow for the answer, it drops in 48h 👀",
+  "Okay, I see you 👀 Follow to see if you were right, the answer drops in 48h!",
+  "Okay, I see you 👀 Follow and check back, the answer comes in 48h!",
+  "Writing that down 📝 Answer drops in 48h, follow so you don't miss it 👀"
  ],
  "replied": {
   "17868793317694346": 1797875961.8710244,
@@ -589,6 +589,7 @@
   "17958312333304105": 1797777245.5424929,
   "17959552284300477": 1797816885.5874395,
   "17960971017319196": 1798045292.2469945,
+  "17961336936280463": 1798655645.3203886,
   "17962580061296895": 1797640289.038036,
   "17962765758295609": 1797731781.8706367,
   "17964063132014297": 1798061250.3080802,
@@ -954,6 +955,7 @@
   "18146136139715850": 1798013314.3906593,
   "18149332693609691": 1797872757.36693,
   "18150302917596044": 1797805581.269196,
+  "18150308380509244": 1798655614.7013748,
   "18151037578606761": 1798653532.0547826,
   "18151185109703911": 1797754432.645873,
   "18152381578718654": 1798306162.8821943,
@@ -1034,6 +1036,7 @@
   "18423745555090695": 1797710487.561296,
   "18429331621084433": 1798047389.2042787,
   "18446112400198892": 1797989993.6096482,
+  "18449887801177464": 1798655670.7862928,
   "18459403051123973": 1797659193.3491318,
   "18460270084132324": 1798482118.1115208,
   "18462328675124305": 1797839746.1449106,
@@ -1132,7 +1135,10 @@
   1798654842.7245615,
   1798655092.3562067,
   1798655339.6008928,
-  1798655367.613389
+  1798655367.613389,
+  1798655614.7013748,
+  1798655645.3203886,
+  1798655670.7862928
  ],
  "survey": {
   "at": 1798650022.0468743,
