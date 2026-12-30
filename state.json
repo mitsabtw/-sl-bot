@@ -369,7 +369,6 @@
   }
  },
  "recent_replies": [
-  "Okay, I see you 👀 Answer comes tomorrow, follow to find out 👀",
   "Bold guess 👀 Follow so you see the reveal in 48h!",
   "Final answer? 👀 Answer drops in 48h 👀",
   "Interesting pick 🤔 Find out in 48h 👀",
@@ -488,7 +487,8 @@
   "Locked in! 🔐 Follow so you see the reveal in 48h!",
   "You sound sure 😎 Answer comes in 48h, follow to find out 👀",
   "Bold guess 👀 We'll see in 48h!",
-  "No take-backs 😏 We'll find out in 48h. Follow so you don't miss it!"
+  "No take-backs 😏 We'll find out in 48h. Follow so you don't miss it!",
+  "Quick eyes? 👁️ We will see Follow so you see the reveal in 48h!"
  ],
  "replied": {
   "17868793317694346": 1797875961.8710244,
@@ -783,6 +783,7 @@
   "18111255500372680": 1797710441.0278883,
   "18111375881344500": 1798040915.5148818,
   "18111444104361751": 1798216635.3807135,
+  "18111916928365437": 1798653238.760338,
   "18112564741981340": 1798102447.198488,
   "18112663424358000": 1797704223.5025377,
   "18112835366366852": 1798511098.9064913,
@@ -1107,7 +1108,8 @@
   1798652909.8449435,
   1798652937.4612873,
   1798652958.1341927,
-  1798652991.6499164
+  1798652991.6499164,
+  1798653238.760338
  ],
  "survey": {
   "at": 1798650022.0468743,
